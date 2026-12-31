@@ -717,6 +717,96 @@ export function planLongSession({
 }
 
 /**
+ * Formula order besar (31 Desember 2026): fee buka channel hampir sama untuk order kecil dan besar,
+ * jadi satu order direncanakan besar sekalian. Ronde pertama kecil untuk membuktikan miner bekerja,
+ * ronde berikutnya panjang, maksimum 15 ronde (mulai ronde ke-16 ada pemeriksaan acak tambahan),
+ * target minimal 9.900.000 gN dan praktik maksimum sekitar 19.250.000 gN. Deposit yang dipilih
+ * 0,5-1 FLOP: voucher order adalah yang terkecil antara yang diterima miner (85% deposit) dan
+ * gN x 0,00000002, jadi deposit di atas itu tidak menambah voucher. Biaya buka maksimum 1,5 FLOP,
+ * dan pembayaran ke miner harus memenuhi minimum refill 0,425 FLOP.
+ */
+export const BIG_ORDER = {
+  minGn: 9900000n, maxGn: 19250000n, maxTurns: 15,
+  firstTurnMaxGn: 270000n, turnGn: 1300000n,
+  minEscrow: 500000000000000000n, maxEscrow: 1000000000000000000n,
+  maxOpenFee: 1500000000000000000n, refillMinimum: 425000000000000000n,
+  offerMinBlocksLeft: 45n, busyRetryMs: 10 * 60e3, closeResendMs: 30e3,
+};
+
+/** Rencana ronde order besar: berapa ronde (termasuk ronde pertama kecil) untuk mencapai target. */
+export function planBigOrder({ firstTurnGn = BIG_ORDER.firstTurnMaxGn, turnGn = BIG_ORDER.turnGn, maxTurns = BIG_ORDER.maxTurns } = {}) {
+  const first = BigInt(firstTurnGn) > BIG_ORDER.firstTurnMaxGn ? BIG_ORDER.firstTurnMaxGn : BigInt(firstTurnGn);
+  const each = BigInt(turnGn);
+  const cap = Math.min(Number(maxTurns), BIG_ORDER.maxTurns);
+  if (each <= 0n || cap < 1) return { turns: 0, targetGn: 0n, ok: false };
+  let turns = 1;
+  let targetGn = first;
+  while (targetGn < BIG_ORDER.minGn && turns < cap) { turns++; targetGn += each; }
+  if (targetGn > BIG_ORDER.maxGn) targetGn = BIG_ORDER.maxGn;
+  return { turns, targetGn, ok: targetGn >= BIG_ORDER.minGn };
+}
+
+/**
+ * Gerbang order besar sebelum tanda tangan: null bila boleh dibuka, selain itu alasannya.
+ * `available` adalah saldo bebas sebelum membuka; cadangan fee refund harus tertutup di luar
+ * deposit dan fee buka, supaya channel yang gagal tetap bisa di-refund.
+ */
+export function bigOrderGate({ targetGn, escrow, openFee = 0n, refundFee = 0n, available = null }) {
+  if (BigInt(targetGn) < BIG_ORDER.minGn) return "below_big_order";
+  if (BigInt(escrow) < BIG_ORDER.minEscrow) return "escrow_below_big_order";
+  if (BigInt(escrow) > BIG_ORDER.maxEscrow) return "escrow_above_big_order";
+  if ((BigInt(escrow) * 85n) / 100n < BIG_ORDER.refillMinimum) return "payout_below_refill";
+  if (BigInt(openFee) > BIG_ORDER.maxOpenFee) return "open_fee_above_big_order";
+  if (available !== null && BigInt(available) < BigInt(escrow) + BigInt(openFee) + BigInt(refundFee)) return "refund_not_covered";
+  return null;
+}
+
+/**
+ * Offer boleh dipakai untuk order besar: batas ronde minimal 15, deposit yang diminta dalam
+ * 0,5-1 FLOP, dan sisa masa berlaku minimal 45 blok dari blok finalized terakhir. Urutan offer
+ * tidak diubah di sini: offer index-0 dari mailbox adalah yang di-lease server untuk kita.
+ */
+export function bigOrderOfferOk(signed, finalizedBlock) {
+  const o = signed?.offer ?? signed;
+  if (!o || typeof o !== "object") return false;
+  if (Number(o.maxTurns) < BIG_ORDER.maxTurns) return false;
+  if (BigInt(o.minEscrow ?? 0n) < BIG_ORDER.minEscrow || BigInt(o.minEscrow ?? 0n) > BIG_ORDER.maxEscrow) return false;
+  if (finalizedBlock !== null && finalizedBlock !== undefined && BigInt(o.expiry ?? 0n) - BigInt(finalizedBlock) < BIG_ORDER.offerMinBlocksLeft) return false;
+  return true;
+}
+
+/**
+ * Daftar hitam operator dari riwayat channel kita sendiri (terbaru dulu): operator dilewati
+ * sekitar sehari bila >=2 order dibuka tetapi ronde pertama tidak pernah jalan, 3 timeout
+ * inferensi berurutan, penyelesaian on-chain ditunda, atau channel tidak dikenali miner.
+ * Entri: { end: "paid"|"unserved"|"timeout"|"late_settle"|"unknown_channel"|..., at }.
+ */
+export function operatorBlacklisted(history = [], nowMs = Date.now()) {
+  const day = 24 * 3600e3;
+  const recent = history.filter((x) => nowMs - Number(x.at ?? 0) < day);
+  if (recent.filter((x) => x.end === "unserved").length >= 2) return "unserved_twice";
+  let streak = 0;
+  for (const x of recent) {
+    if (x.end === "timeout") { streak++; if (streak >= 3) return "timeout_thrice"; }
+    else if (x.end === "paid") streak = 0;
+  }
+  if (recent.some((x) => x.end === "late_settle")) return "late_settle";
+  if (recent.some((x) => x.end === "unknown_channel")) return "unknown_channel";
+  return null;
+}
+
+/**
+ * Miner sibuk sebelum mulai menghitung: tunggu di channel yang sama dan coba lagi berkala
+ * sampai 10 menit, jangan langsung refund. Sesudah permintaan terkirim dan koneksi putus,
+ * permintaan tidak dikirim ulang; order ditutup berdasarkan ronde yang sudah selesai.
+ */
+export function busyRetryDecision({ busyBeforeStart, sentAlready, waitedMs }) {
+  if (sentAlready) return "close_on_finished_turns";
+  if (busyBeforeStart && waitedMs < BIG_ORDER.busyRetryMs) return "wait_and_retry";
+  return "give_up";
+}
+
+/**
  * Attention work per context step (4·d_attn·n_layer, in G_n per million steps) of the models the network serves;
  * the per-token part is the catalog's price (≈ 2·P_active / 10⁹). Other models: price / 20000.
  */
@@ -904,6 +994,9 @@ Prompt password menyembunyikan yang kamu ketik (atau pakai variabel lingkungan F
     longStart: "[{n}] {host} · {model} · multi-turn: {turns} turn direncanakan · window {blocks} blok (maksimal ~{min} menit, perkiraan ~{run} menit) · membayar {escrow} FLOP · target ~{gn} G_n (voucher ≈ {voucher})",
     longTask: "     Tugas: {task}",
     longOpening: "     Membuka channel; mengirim pertanyaan pertama yang singkat...",
+    bigOrderPlan: "     Formula order besar: target {gn} gN dalam maksimal {turns} ronde, ronde pertama kecil lalu ronde panjang; deposit dipilih 0,5-1 FLOP.",
+    openFeeAboveBigOrder: "Fee buka channel {fee} FLOP di atas batas formula order besar 1,5 FLOP; sesi tidak dibuka. Tunggu fee jaringan turun.",
+    offerNonceStop: "Offer yang sama sudah dipakai agent lain (OfferNonceUsed) dan fee buka terbakar. Run dihentikan total supaya kesalahan yang sama tidak terulang; periksa saldo sebelum menjalankan lagi.",
     longOpened: "     Channel terbuka ({channel}). Miner menjawab: {reply}",
     longWait: "     Menunggu ~{min} menit untuk turn {k}: channel membuka jatah compute-nya seiring waktu (blok {block} / {until}). Biarkan jendela ini terbuka.",
     longSend: "     Mengirim turn {k} (~{tokens} token)...",
@@ -1148,6 +1241,7 @@ Prompt password menyembunyikan yang kamu ketik (atau pakai variabel lingkungan F
     reason_no_capacity: "kapasitas tidak cukup",
     reason_escrow_above_cap: "membutuhkan minimal {detail} FLOP (di atas batas per sesi)",
     reason_slow_rate: "laju channel lambat: bahkan dua turn tidak muat dalam sesi terpanjang",
+    reason_below_big_order: "rencana order di bawah 9.900.000 gN (formula order besar: order kecil tidak dibuka)",
     reason_no_rate: "tidak ada laju kapasitas untuk dibaca",
     reason_no_identity: "proof-nya tidak memiliki identitas model atau kunci sesi",
     reason_over_budget: "di atas sisa budget ({detail} FLOP)",
@@ -1256,6 +1350,9 @@ Parola sorulduğunda yazarken görünmez (ya da FLOP_KEY_PASSWORD ortam değişk
     longStart: "[{n}] {host} · {model} · çok turlu: {turns} tur planlandı · pencere {blocks} blok (en çok ~{min} dk, beklenen ~{run} dk) · ödeme {escrow} FLOP · hedef ~{gn} G_n (voucher ≈ {voucher})",
     longTask: "     Görev: {task}",
     longOpening: "     Kanal açılıyor; ilk kısa soru gönderiliyor...",
+    bigOrderPlan: "     Büyük sipariş formülü: en fazla {turns} turda {gn} gN hedefi, önce küçük tur sonra uzun turlar; depozito 0,5-1 FLOP seçilir.",
+    openFeeAboveBigOrder: "Kanal açılış ücreti {fee} FLOP, büyük sipariş formülü sınırı 1,5 FLOP üstünde; oturum açılmadı. Ağ ücretinin düşmesini bekleyin.",
+    offerNonceStop: "Aynı teklif başka bir agent tarafından kullanılmış (OfferNonceUsed) ve açılış ücreti yandı. Aynı hatanın tekrarlanmaması için çalışma tamamen durduruldu; tekrar çalıştırmadan önce bakiyeyi kontrol edin.",
     longOpened: "     Kanal açık ({channel}). Miner yanıt verdi: {reply}",
     longWait: "     {k}. tur için ~{min} dk bekleniyor: kanal hesaplama hakkını zamanla açıyor (blok {block} / {until}). Bu pencere açık kalsın.",
     longSend: "     {k}. tur gönderiliyor (~{tokens} token)...",
@@ -1500,6 +1597,7 @@ Parola sorulduğunda yazarken görünmez (ya da FLOP_KEY_PASSWORD ortam değişk
     reason_no_capacity: "kapasite yetersiz",
     reason_escrow_above_cap: "en az {detail} FLOP gerekiyor (oturum sınırının üstünde)",
     reason_slow_rate: "kanal hızı düşük: iki tur bile en uzun oturum süresine sığmıyor",
+    reason_below_big_order: "planlanan sipariş 9.900.000 gN altında (büyük sipariş formülü: küçük sipariş açılmaz)",
     reason_no_rate: "kapasite oranı okunamadı",
     reason_no_identity: "kanıtında model kimliği ya da oturum anahtarı eksik",
     reason_over_budget: "kalan bütçeyi aşıyor ({detail} FLOP)",
@@ -1608,6 +1706,9 @@ The password prompt hides what you type (or use the FLOP_KEY_PASSWORD environmen
     longStart: "[{n}] {host} · {model} · multi-turn: {turns} turns planned · window {blocks} blocks (at most ~{min} min, expected ~{run} min) · paying {escrow} FLOP · target ~{gn} G_n (vouchers ≈ {voucher})",
     longTask: "     Task: {task}",
     longOpening: "     Opening the channel; sending a short first question...",
+    bigOrderPlan: "     Big-order formula: target {gn} gN in at most {turns} turns, a small first turn then long turns; deposit chosen at 0.5-1 FLOP.",
+    openFeeAboveBigOrder: "Channel open fee {fee} FLOP is above the big-order formula limit of 1.5 FLOP; no session opened. Wait for network fees to fall.",
+    offerNonceStop: "The same offer was already used by another agent (OfferNonceUsed) and the open fee burned. The run stops completely so the same mistake is not repeated; check the balance before running again.",
     longOpened: "     Channel open ({channel}). The miner answered: {reply}",
     longWait: "     Waiting ~{min} min for turn {k}: the channel opens its compute allowance over time (block {block} / {until}). Keep this window open.",
     longSend: "     Sending turn {k} (~{tokens} tokens)...",
@@ -1852,6 +1953,7 @@ The password prompt hides what you type (or use the FLOP_KEY_PASSWORD environmen
     reason_no_capacity: "not enough capacity",
     reason_escrow_above_cap: "needs at least {detail} FLOP (above the per-session cap)",
     reason_slow_rate: "slow channel rate: not even two turns fit in the longest session",
+    reason_below_big_order: "planned order under 9,900,000 gN (big-order formula: small orders are not opened)",
     reason_no_rate: "no capacity rate to read",
     reason_no_identity: "its proof lacks the model identity or session key",
     reason_over_budget: "above the remaining budget ({detail} FLOP)",
@@ -1880,7 +1982,7 @@ const REASON_GROUPS = {
   over_budget: "budget", low_balance: "budget",
   no_recent_paid: "record", mostly_refunded: "record", stalled: "record", turned_away: "record", fleet_away: "record", overbooked: "busy", swamped: "busy",
   fully_reserved: "busy", too_many_reservations: "busy", no_capacity: "busy", no_cap: "busy", unavailable: "busy",
-  slow_rate: "busy", no_rate: "busy", no_identity: "not_ready",
+  slow_rate: "busy", no_rate: "busy", no_identity: "not_ready", below_big_order: "busy",
   not_ready: "not_ready",
   timeout: "unreachable", unreachable: "unreachable", proof_http: "unreachable", proof_too_large: "unreachable", bad_proof: "unreachable",
   no_flopscan: "no_data",

@@ -4,7 +4,7 @@ import {
   parseFlop, formatFlop, parseArgs, positiveInt, extractMinerPairs, summarizeFlopscan, flopscanGate, exclusionReason, scoreMiner,
   rankCandidates, sizeEscrow, recoveryAction, promptFor, cleanReply, tidyReply, LONG_BRIEF, LONG_FIRST_BRIEF, makeT, reasonText, parseMinimumEscrow, unknownOptions, UNIT, summarizeSkipped, nextClaimNonce, nonceFloorFrom, claimFetch, receiptAnswerCount, deadReceiptMinutes, newerVersion, multiplierText, dataPrompt, DATA_QUESTION,
   planLongSession, turnGnEstimate, attentionPerMillion, turnMessages, historyText, identityFromWire, FOLLOW_UPS, valueTier, longSessionOutlook, servedAgents, typicalGn, expectedGn, endsLikeOurs, turnedAway, spreadLeaders, seeded,
-  minerAddressesIn, busyDirectoryRow, modelGnPerToken,
+  minerAddressesIn, busyDirectoryRow, modelGnPerToken, BIG_ORDER, planBigOrder, bigOrderGate, bigOrderOfferOk, operatorBlacklisted, busyRetryDecision,
 } from "../lib.mjs";
 import { TASKS, taskAt, taskOffset, taskSummary, followUpsFor, warmUpFor, estimateTokens } from "../tasks.mjs";
 import { hexToU8a } from "@polkadot/util";
@@ -976,4 +976,45 @@ test("modelGnPerToken: the network's G_n per token by the model's name; null for
     ["qwen/qwen3-coder-30b", 7n], ["qwen/qwen3.8-27b", 52n], ["qwen/qwen4-35b-a3b-fp8", 7n], ["deepseek/deepseek-v4.1-flash-1017", 33n], ["QWEN/QWEN3-4B", 9n]];
   for (const [model, gn] of cases) assert.equal(modelGnPerToken(model), gn, model);
   for (const unknown of ["acme/mystery-9b", "qwen/qwen2.5-14b", "", undefined, null, "qwen/qwen3-17b"]) assert.equal(modelGnPerToken(unknown), null, String(unknown));
+});
+
+test("formula order besar: rencana ronde mencapai target tanpa melewati 15 ronde", () => {
+  const plan = planBigOrder({});
+  assert.equal(plan.ok, true);
+  assert.ok(plan.turns <= 15);
+  assert.ok(plan.targetGn >= BIG_ORDER.minGn && plan.targetGn <= BIG_ORDER.maxGn);
+  // Ronde pertama dibatasi 270.000 gN walau diminta lebih besar.
+  assert.equal(planBigOrder({ firstTurnGn: 5000000n, turnGn: 1300000n }).turns, plan.turns);
+  // Ronde kecil tidak pernah mencapai target dalam 15 ronde: order tidak dibuka.
+  assert.equal(planBigOrder({ turnGn: 100000n }).ok, false);
+});
+
+test("formula order besar: gerbang deposit, fee, payout, dan cadangan refund", () => {
+  const base = { targetGn: 15000000n, escrow: parseFlop("0.5"), openFee: parseFlop("1.2"), refundFee: parseFlop("1.39"), available: parseFlop("3.7") };
+  assert.equal(bigOrderGate(base), null);
+  assert.equal(bigOrderGate({ ...base, targetGn: 9000000n }), "below_big_order");
+  assert.equal(bigOrderGate({ ...base, escrow: parseFlop("6") }), "escrow_above_big_order");
+  assert.equal(bigOrderGate({ ...base, escrow: parseFlop("0.4") }), "escrow_below_big_order");
+  assert.equal(bigOrderGate({ ...base, openFee: parseFlop("1.6") }), "open_fee_above_big_order");
+  assert.equal(bigOrderGate({ ...base, available: parseFlop("2") }), "refund_not_covered");
+});
+
+test("formula order besar: offer harus 15 ronde, deposit 0,5-1, sisa berlaku 45 blok", () => {
+  const offer = { offer: { maxTurns: 15, minEscrow: parseFlop("0.5"), expiry: 1000n, nonce: 7n } };
+  assert.equal(bigOrderOfferOk(offer, 900n), true);
+  assert.equal(bigOrderOfferOk(offer, 960n), false, "sisa masa berlaku di bawah 45 blok");
+  assert.equal(bigOrderOfferOk({ offer: { ...offer.offer, maxTurns: 12 } }, 900n), false);
+  assert.equal(bigOrderOfferOk({ offer: { ...offer.offer, minEscrow: parseFlop("6") } }, 900n), false);
+});
+
+test("daftar hitam operator dan keputusan miner sibuk", () => {
+  const now = 100000000000;
+  const h = (end, agoMin) => ({ end, at: now - agoMin * 60e3 });
+  assert.equal(operatorBlacklisted([h("unserved", 10), h("unserved", 20)], now), "unserved_twice");
+  assert.equal(operatorBlacklisted([h("timeout", 10), h("timeout", 20), h("timeout", 30)], now), "timeout_thrice");
+  assert.equal(operatorBlacklisted([h("paid", 10), h("unserved", 20)], now), null);
+  assert.equal(operatorBlacklisted([h("unserved", 60 * 25), h("unserved", 60 * 26)], now), null, "di luar sehari tidak dihitung");
+  assert.equal(busyRetryDecision({ busyBeforeStart: true, sentAlready: false, waitedMs: 60000 }), "wait_and_retry");
+  assert.equal(busyRetryDecision({ busyBeforeStart: true, sentAlready: false, waitedMs: 11 * 60e3 }), "give_up");
+  assert.equal(busyRetryDecision({ busyBeforeStart: false, sentAlready: true, waitedMs: 0 }), "close_on_finished_turns");
 });

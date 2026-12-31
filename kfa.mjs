@@ -19,12 +19,12 @@ import {
   TESTNET_GENESIS, PROMPTS, parseFlop, formatFlop, maxBig, minBig, parseArgs, positiveInt, extractMinerPairs,
   summarizeFlopscan, flopscanGate, rankCandidates, sizeEscrow, recoveryAction, promptFor, cleanReply, makeT, reasonText, summarizeSkipped,
   parseMinimumEscrow, unknownOptions, nextClaimNonce, nonceFloorFrom, claimFetch, receiptAnswerCount, deadReceiptMinutes, newerVersion, multiplierText,
-  LONG_BRIEF, LONG_FIRST_BRIEF, LONG_NO_ANSWER, planLongSession, attentionPerMillion, turnGnEstimate, turnMessages, historyText, identityFromWire, valueTier, longSessionOutlook, servedAgents, spreadLeaders, endsLikeOurs, turnedAway, typicalGn, expectedGn,
+  LONG_BRIEF, LONG_FIRST_BRIEF, LONG_NO_ANSWER, planLongSession, BIG_ORDER, bigOrderOfferOk, planBigOrder, attentionPerMillion, turnGnEstimate, turnMessages, historyText, identityFromWire, valueTier, longSessionOutlook, servedAgents, spreadLeaders, endsLikeOurs, turnedAway, typicalGn, expectedGn,
   minerAddressesIn, busyDirectoryRow, modelGnPerToken,
 } from "./lib.mjs";
 import { taskAt, taskOffset, taskSummary, followUpsFor, warmUpFor, estimateTokens } from "./tasks.mjs";
 
-export const VERSION = "0.1.31";
+export const VERSION = "0.1.32";
 const RPC_DEFAULT = "wss://testnet.flop.network";
 // Community WebSocket endpoints, tried in this order only when the official one does not connect and no --rpc was
 // given (the official one dropped about a third of its connections from 20 December). The SDK refuses any chain but
@@ -35,7 +35,8 @@ const FLOPSCAN = "https://testnet.flopscan.io";
 const GATEWAY = "https://gateway.testnet.flop.network";
 const GITHUB_ISSUES = [1884, 1338];
 const GITHUB_MAX_PAGES = 12; // 100 comments each; 8 on 22 December
-const DIRECTORY = "https://hayesfloptribe.com"; // the community's miner endpoint directory (flop-labs/network #2919)
+const DIRECTORY = "https://hayesfloptribe.com";
+const OFFER_INDEXER = "https://flopmesh.com"; // mailbox offer miner (lease eksklusif index-0) // the community's miner endpoint directory (flop-labs/network #2919)
 const DIRECTORY_PAGE = 500;
 const DIRECTORY_MAX = 3000;
 const DIRECTORY_FULL_TIMEOUT_MS = 45000; // the directory's full list: 6.5 MB on 26 December
@@ -1325,12 +1326,12 @@ export async function evaluateMiners(api, candidates, p) {
     }
     ranked.ok = passed;
     for (const c of ranked.ok) {
-      c.rank = { roomy: roomy(c), tier: valueTier({
+      c.rank = { roomy: roomy(c), bigOrder: c.escrow !== null && c.escrow >= BIG_ORDER.minEscrow && c.escrow <= BIG_ORDER.maxEscrow ? 1 : 0, tier: valueTier({
         targetGn: expectedGn(c.long.outlook.gn, c.long.typical), pricePerGn: VOUCHER_PRICE_PER_GN, escrow: c.escrow ?? 0n, openFee: p.openFee ?? 0n,
         hours: c.long.outlook.minutes / 60, hourFlop: LONG_HOUR_FLOP, ...c.record,
       }) };
     }
-    ranked.ok.sort((x, y) => y.rank.roomy - x.rank.roomy || y.rank.tier - x.rank.tier || (y.long?.turns ?? 0) - (x.long?.turns ?? 0) || y.score - x.score);
+    ranked.ok.sort((x, y) => y.rank.roomy - x.rank.roomy || y.rank.bigOrder - x.rank.bigOrder || y.rank.tier - x.rank.tier || (y.long?.turns ?? 0) - (x.long?.turns ?? 0) || y.score - x.score);
   }
   return { ...ranked, flopscanDown: breaker.down, network, known };
 }
@@ -1358,11 +1359,17 @@ function sizeLongSession(c, p, consts, minEscrow) {
   const promptTokens = table + 600 + Math.round(LONG_HISTORY_TOKENS * 0.75);
   const turnGn = turnGnEstimate({ gnPerToken: price.gnPerToken, attention, promptTokens, completionTokens: p.maxTokens });
   const maxEscrow = minBig(p.maxPerSession, p.remaining, p.available);
+  // Formula order besar: maksimal 15 ronde, dan rencana di bawah 9.900.000 gN tidak dibuka.
+  const bigTurns = Math.min(p.turns, BIG_ORDER.maxTurns);
   const plan = table === 0 ? { reason: "no_rate", need: 0n } : planLongSession({
-    rate: c.capacity.rate, cap: c.capacity.cap ?? null, turnGn, turns: p.turns, tariff: consts.tariff,
+    rate: c.capacity.rate, cap: c.capacity.cap ?? null, turnGn, turns: bigTurns, tariff: consts.tariff,
     maxBlocks: consts.maxBareBlocks, maxWallBlocks: BigInt(Math.floor((LONG_MAX_MINUTES * 60) / p.blockSeconds)),
-    turnBlocks: consts.turnBlocks, safetyBlocks: LONG_SAFETY_BLOCKS, maxEscrow, minEscrow, maxTurns: p.turns,
+    turnBlocks: consts.turnBlocks, safetyBlocks: LONG_SAFETY_BLOCKS, maxEscrow, minEscrow, maxTurns: bigTurns,
   });
+  if (plan.reason === undefined && plan.targetGn < BIG_ORDER.minGn) {
+    c.escrowReason = "below_big_order";
+    return;
+  }
   if (plan.reason !== undefined) {
     if (plan.reason !== "escrow") c.escrowReason = plan.reason;
     else if (plan.need > p.maxPerSession) c.escrowReason = `escrow_above_cap:${formatFlop(plan.need, 4)}`;
@@ -1373,7 +1380,7 @@ function sizeLongSession(c, p, consts, minEscrow) {
   // The channel's turn limit: the warm-up, the planned turns and two more if the estimate ran high.
   const maxTurns = plan.turns + 3;
   c.escrow = plan.escrow;
-  c.long = { ...plan, maxTurns, cap: maxEscrow, table, context, attention, gnPerToken: price.gnPerToken, flopPerGn: price.flopPerGn, turnGn };
+  c.long = { ...plan, maxTurns, cap: maxEscrow, table, context, attention, gnPerToken: price.gnPerToken, flopPerGn: price.flopPerGn, turnGn, bigOrder: planBigOrder({ turnGn }) };
 }
 
 /** The cheapest miner left out only by the per-session cap, to suggest a cap that reaches it. */
@@ -3260,7 +3267,23 @@ async function runLongSession(client, journal, entry, chosen, ctx) {
     ctx.minerAnswers = () => fetchImpl.answers(chosen.endpoint, chosen.proof.enclaveKey);
     const rt = withoutHistory(steadyRuntime(await cc.createLongSessionRuntime({
       api: client.api, endpoint: chosen.endpoint, miner: chosen.address, turnTimeoutSeconds: LONG_TURN_TIMEOUT_SECONDS, fetchImpl,
+      // Mailbox offer eksklusif: SDK meminta lease (lease=1), menjaga urutan server (index-0 yang
+      // di-lease untuk kita), memeriksa usedOfferNonces di finalized head, dan meminta offer segar
+      // langsung ke miner (POST /session/offer) bila tidak ada offer terdaftar yang cocok.
+      indexerUrl: OFFER_INDEXER,
     })), client.api, (outcome) => { if (outcome === "dead") log(t("oldRecordSettled")); });
+    // Saring offer ke formula order besar tanpa mengurut ulang: batas ronde >=15, deposit
+    // 0,5-1 FLOP, sisa masa berlaku >=45 blok. Urutan server dipertahankan persis.
+    for (const name of ["offers", "requestOffer"]) {
+      const original = rt[name];
+      if (typeof original !== "function") continue;
+      rt[name] = async (...args) => {
+        const list = await original.apply(rt, args);
+        if (!Array.isArray(list) || list.length === 0) return list;
+        const block = await rt.finalizedBlock().catch(() => null);
+        return list.filter((signed) => bigOrderOfferOk(signed, block));
+      };
+    }
     const connect = rt.connect;
     rt.connect = (channelId, key, ...rest) => {
       Object.assign(auth, { channelId, key });
@@ -3397,6 +3420,7 @@ async function runLongSession(client, journal, entry, chosen, ctx) {
   };
   const voucherOf = (gn) => minBig(gn * VOUCHER_PRICE_PER_GN, BigInt(entry.escrow));
   try {
+    log(t("bigOrderPlan", { gn: plan.targetGn.toString(), turns: plan.turns }));
     log(t("longOpening"));
     const seed = (deps.now() + 7919) >>> 0;
     const warmUp = envelope([{ role: "user", content: promptFor(model, warmUpFor(lang, seed)) }], LONG_WARM_UP_TOKENS);
@@ -3913,6 +3937,12 @@ async function spendWith(opts, t, lang, s, prompts, useTable, long, stop) {
         // Nothing was escrowed: the same session number goes to the next miner. An open that got into a block with an
         // error paid its fee; one that never got into a block (full blocks, its two minutes ran out) paid nothing.
         const feePaid = r.submitted === true && r.unpaid !== true;
+        if (feePaid && /OfferNonceUsed/.test(detail)) {
+          // Offer bersama direbut agent lain dan fee terbakar: berhenti total dalam run ini.
+          openSent(job.openFee);
+          log(t("offerNonceStop"));
+          return "stop";
+        }
         if (feePaid) openSent(job.openFee);
         else if (r.lost === true) {
           openFeeOf.set(entry, job.openFee); // counted only if the chain shows the channel after all
@@ -4012,6 +4042,10 @@ async function spendWith(opts, t, lang, s, prompts, useTable, long, stop) {
             continue;
           }
           log(t("budgetDone", { spent: formatFlop(spent, 4), budget: formatFlop(s.budget, 4) }));
+          break;
+        }
+        if (long && lastFees !== null && lastFees.open > BIG_ORDER.maxOpenFee) {
+          log(t("openFeeAboveBigOrder", { fee: formatFlop(lastFees.open, 4) }));
           break;
         }
         if (firstRound === false) {
