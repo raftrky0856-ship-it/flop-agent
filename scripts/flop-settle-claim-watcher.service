@@ -1,0 +1,13 @@
+[Unit]
+Description=Flop settle watcher - klaim refill otomatis setiap sesi settle
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/bin/bash /root/flop-refill/settle-claim-watcher.sh
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
