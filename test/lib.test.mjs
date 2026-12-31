@@ -228,9 +228,12 @@ test("tidyReply takes a confused model's wrapping and repetitions off a reply, a
   for (const brief of [LONG_BRIEF, LONG_FIRST_BRIEF]) for (const lang of ["tr", "en"]) assert.doesNotMatch(brief[lang], /\d/);
 });
 
-test("messages: both languages, placeholders, reasons", () => {
+test("messages: all languages, placeholders, reasons", () => {
   const tr = makeT("tr");
   const en = makeT("en");
+  const id = makeT("id");
+  assert.match(id("balance", { free: "1.000000" }), /Saldo: 1\.000000 FLOP/);
+  assert.match(makeT("de")("balance", { free: "1.000000" }), /Saldo: 1\.000000 FLOP/, "unknown language falls back to Indonesian");
   assert.match(tr("balance", { free: "1.000000" }), /Bakiye: 1\.000000 FLOP/);
   assert.match(en("balance", { free: "1.000000" }), /Balance: 1\.000000 FLOP/);
   assert.equal(tr("missing_key"), "missing_key");
@@ -590,8 +593,10 @@ test("the model identity in a miner's proof becomes the SDK's identity; an incom
   assert.equal(identityFromWire(null, hexToU8a), null);
 });
 
-test("follow-up questions and the warm-up exist in both languages", () => {
+test("follow-up questions and the warm-up exist in all languages", () => {
   assert.equal(FOLLOW_UPS.tr.length, FOLLOW_UPS.en.length);
+  assert.equal(FOLLOW_UPS.id.length, FOLLOW_UPS.en.length);
+  assert.ok([0, 1, 2, 3].every((seed) => warmUpFor("id", seed).includes("siap")));
   assert.ok(FOLLOW_UPS.tr.length >= 10);
   assert.ok([0, 1, 2, 3].every((seed) => warmUpFor("tr", seed).includes("hazırım") && warmUpFor("en", seed).includes("ready")));
   const t = makeT("tr");
@@ -644,14 +649,14 @@ test("a miner minimum above the window's floor is paid, and buys a longer window
 
 // ---------- 0.1.26: a hundred tasks ----------
 
-test("tasks: a hundred different ones, each with a question in both languages and a clean table about as long as asked", () => {
+test("tasks: a hundred different ones, each with a question in all languages and a clean table about as long as asked", () => {
   assert.equal(TASKS.length, 100);
-  for (const of of [(x) => x.id, (x) => x.question.tr, (x) => x.question.en, (x) => taskSummary(x, "tr"), (x) => taskSummary(x, "en")]) {
+  for (const of of [(x) => x.id, (x) => x.question.id, (x) => x.question.tr, (x) => x.question.en, (x) => taskSummary(x, "id"), (x) => taskSummary(x, "tr"), (x) => taskSummary(x, "en")]) {
     assert.equal(new Set(TASKS.map(of)).size, 100);
   }
   assert.ok(TASKS.slice(1).every((x) => ["series", "items", "events", "trial"].includes(x.kind)), "each says what kind of table it has");
   for (const task of TASKS) {
-    for (const lang of ["tr", "en"]) {
+    for (const lang of ["id", "tr", "en"]) {
       const text = task.build(lang, 16000, 77);
       assert.ok(text.startsWith(`${task.question[lang]}\n\n`), task.id);
       const tokens = estimateTokens(text);
@@ -673,8 +678,8 @@ test("tasks: a hundred different ones, each with a question in both languages an
     assert.ok(taskSummary(task, "tr").length < 140 && /[.!?]$/.test(taskSummary(task, "tr")), taskSummary(task, "tr"));
     assert.ok(taskSummary(task, "en").length < 140);
   }
-  // An unknown language falls back to Turkish, like the rest of the tool.
-  assert.ok(TASKS[3].build("de", 3000, 1).startsWith(TASKS[3].question.tr));
+  // An unknown language falls back to Indonesian, like the rest of the tool.
+  assert.ok(TASKS[3].build("de", 3000, 1).startsWith(TASKS[3].question.id));
 });
 
 test("tasks: a wallet gets all hundred before one comes back, and wallets start at different ones", () => {
@@ -690,7 +695,7 @@ test("tasks: a wallet gets all hundred before one comes back, and wallets start 
 });
 
 test("tasks: follow-ups suit the table, do not repeat within a session and come in another order next time", () => {
-  for (const lang of ["tr", "en"]) {
+  for (const lang of ["id", "tr", "en"]) {
     const weather = followUpsFor(TASKS[0], lang, 1);
     assert.deepEqual([...weather].sort(), [...FOLLOW_UPS[lang]].sort(), "the weather table keeps its own questions");
     const general = followUpsFor(TASKS[1], lang, 1);

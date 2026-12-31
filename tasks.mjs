@@ -935,13 +935,119 @@ const OUR_TASKS = [
     }],
 ];
 
+/** The same task questions in Indonesian, by task id; the default language. */
+const TASK_QUESTIONS_ID = {
+  "ab-test": "Bandingkan hasil dua kelompok eksperimen yang independen. Untuk setiap kelompok, hitung ukuran sampel, rata-rata, median, varians, dan simpangan baku. Bandingkan rata-rata kelompok dengan uji-t sampel independen Welch; laporkan statistik t, derajat kebebasan, nilai p, interval kepercayaan 95%, dan ukuran efek Cohen's d. Tafsirkan signifikansi statistik dan kepentingan praktisnya.",
+  "agent-logs": "Evaluasi log penggunaan tool oleh AI agent. Bandingkan keberhasilan tugas, jumlah langkah, durasi, biaya token, dan jenis error; tentukan strategi keputusan yang paling efisien.",
+  "air-quality": "Analisis pembacaan kualitas udara sebuah kota. Hitung jam di atas batas, temukan pada bagian hari dan minggu apa polusi naik, dan hitung efek pembersihan oleh angin. Apakah sumbernya lalu lintas atau pemanas? Berargumenlah dari data.",
+  "algorithms": "Bandingkan waktu jalan dan penggunaan memori tiga algoritma pada berbagai ukuran input. Hitung tingkat pertumbuhan, simpulkan kompleksitasnya, dan bahas skalabilitasnya.",
+  "api-latency": "Analisis log kinerja REST API. Hitung distribusi latensi, p50, p95, dan p99, tingkat error, dan permintaan per detik; rekomendasikan peningkatan kapasitas dan keandalan.",
+  "bridge-transfers": "Periksa transfer melalui bridge lintas chain. Untuk setiap rute hitung waktu median, biaya sebagai pangsa dari jumlah, dan tingkat kegagalan. Apa kesamaan transfer yang macet? Rekomendasikan rute terbaik secara terpisah untuk jumlah kecil dan besar.",
+  "budget": "Bandingkan pengeluaran tim yang direncanakan dan aktual. Untuk setiap kategori hitung penyimpangan, item yang paling melebihi anggaran, dan apakah kelebihan itu stabil atau hanya sekali. Tulis anggaran realistis untuk sisa periode.",
+  "building-energy": "Bandingkan penggunaan energi gedung. Hitung penggunaan tahunan per meter persegi, pisahkan pengaruh usia dan insulasi, lalu temukan gedung yang menghabiskan lebih banyak daripada gedung serupa. Hitung berapa tahun investasi insulasi untuk balik modal dan urutkan sepuluh gedung pertama yang harus ditangani.",
+  "cart-abandon": "Analisis keranjang belanja yang ditinggalkan di toko online. Pada langkah apa pelanggan paling banyak menyerah, dan bagaimana perubahannya menurut perangkat dan nilai keranjang? Hitung total nilai yang hilang pada setiap langkah dan benarkan dengan angka perbaikan yang paling banyak memenangkan kembali uang.",
+  "classifiers": "Bandingkan prediksi tiga model klasifikasi dengan label ground-truth. Hitung confusion matrix, akurasi, precision, recall, dan F1 untuk setiap model.",
+  "compute-nodes": "Evaluasi node dalam jaringan komputasi AI terdistribusi. Rancang alokasi tugas menggunakan daya komputasi, latensi, keandalan, dan biaya; jelaskan strategi yang meminimalkan total waktu dan biaya.",
+  "consensus": "Bandingkan kinerja konsensus blockchain. Evaluasi secara kuantitatif throughput transaksi, latensi finalitas, toleransi kesalahan, dan konsumsi energi antar protokol.",
+  "coupons": "Hitung apakah kampanye kupon benar-benar menguntungkan. Untuk setiap kampanye cari tingkat penukaran, biaya kupon, pendapatan tambahan, dan biaya per pelanggan baru. Pada diskon berapa imbal hasil mulai turun? Pisahkan kampanye yang perlu diulang dari yang harus dihentikan.",
+  "cpu-gpu": "Bandingkan hasil benchmark CPU dan GPU. Nilai ukuran matriks, waktu jalan, penggunaan memori, dan latensi transfer; hitung speedup dan titik impasnya.",
+  "escrow-audit": "Nilai catatan transaksi smart contract escrow dan temuan audit. Klasifikasikan risiko otorisasi, transisi status, reentrancy, dan konsistensi pembayaran; buat rencana perbaikan yang diurutkan berdasarkan tingkat keparahan.",
+  "ev-charging": "Periksa sesi di stasiun pengisian kendaraan listrik. Untuk setiap stasiun hitung utilisasi, daya rata-rata, waktu tunggu, dan pendapatan per kilowatt-jam. Berapa biaya mobil yang tetap terhubung setelah pengisian selesai? Di stasiun mana charger baru harus dipasang?",
+  "funding-rates": "Periksa bagaimana funding rate, open interest, dan harga bergerak bersama dalam futures. Apa yang dilakukan harga setelah periode funding ekstrem? Temukan momen ketika likuidasi menumpuk dan usulkan ukuran peringatan yang menunjukkan leverage sedang terbentuk.",
+  "fx-imports": "Hitung pengaruh nilai tukar terhadap biaya impor. Cari berapa banyak perubahan nilai tukar yang diteruskan ke biaya unit, hari pembelian termahal, dan berapa penghematan jika pembelian dilakukan lebih awal. Bandingkan dua cara mengurangi risiko mata uang menggunakan data.",
+  "gas-fees": "Periksa kepenuhan blok dan biaya transaksi sebuah blockchain. Temukan jam dengan biaya terendah dan tertinggi, kepenuhan saat biaya mulai naik cepat, dan pengaruh transaksi yang menunggu. Rekomendasikan jendela waktu termurah untuk transaksi yang tidak mendesak.",
+  "invoices": "Kelompokkan piutang perusahaan berdasarkan umur. Jumlahkan piutang berumur 0–30, 31–60, 61–90, dan lebih dari 90 hari, lalu hitung rata-rata keterlambatan per pelanggan. Pelanggan mana yang paling membebani arus kas? Tulis urutan prioritas penagihan beserta jumlah yang diharapkan.",
+  "liquidity-pools": "Bandingkan pool likuiditas di bursa terdesentralisasi. Hitung rasio volume/TVL, imbal hasil tahunan dari biaya, dan imbal hasil bersih setelah impermanent loss. Temukan pool yang imbal hasilnya terlihat tinggi tetapi sebenarnya merugi, dan urutkan ke dalam tiga kelompok risiko.",
+  "loans": "Periksa hasil pembayaran kembali aplikasi pinjaman. Hitung beban cicilan relatif terhadap pendapatan, temukan di mana pinjaman yang tidak dibayar terkonsentrasi, dan buat aturan penilaian sederhana. Tunjukkan berapa pinjaman buruk yang ditangkap aturan itu dan berapa pinjaman baik yang ditolak sia-sia.",
+  "model-errors": "Analisis catatan error model. Klasifikasikan jenis error dan kelompok data, hitung tingkat error, tentukan kesenjangan kinerja, dan benarkan prioritas perbaikan.",
+  "monte-carlo": "Analisis ketidakpastian biaya dan imbal hasil proyek menggunakan simulasi Monte Carlo. Anggap setiap baris sebagai satu observasi skenario gabungan; jangan mengambil sampel biaya, risiko, keterlambatan, pendapatan, dan probabilitas keberhasilan secara independen. Ambil sampel baris lengkap dengan pengembalian, dan tentukan keberhasilan pada setiap percobaan menggunakan undian Bernoulli berdasarkan success_probability. Hitung biaya terealisasi sebagai base_cost_usd * (1 + cost_risk_pct / 100). Untuk skenario berhasil, hitung hasil bersih sebagai revenue_usd dikurangi biaya terealisasi; untuk skenario gagal, sebagai negatif biaya terealisasi. Laporkan rata-rata, median, persentil ke-5, dan persentil ke-95 untuk hasil bersih dan biaya; probabilitas memperoleh keuntungan; probabilitas kegagalan; dan distribusi keterlambatan. Jelaskan metode pengambilan sampel, asumsi, dan keterbatasan model.",
+  "neural-network": "Hitung biaya parameter dan memori untuk arsitektur neural network. Bandingkan kebutuhan pelatihan dan inferensi menggunakan ukuran layer, ukuran batch, dan tipe data.",
+  "ohlcv": "Analisis candle per jam dari pasangan kripto. Hitung tren, average true range (ATR), drawdown terbesar, dan hubungan volume dengan pergerakan harga. Tunjukkan dengan angka level yang berperilaku seperti support dan resistance, dan nyatakan bahwa data masa lalu tidak menjamin masa depan.",
+  "portfolio": "Evaluasi imbal hasil dan risiko portofolio lima aset. Periksa korelasi antar imbal hasil aset; hitung imbal hasil yang diharapkan, volatilitas, dan efek diversifikasi.",
+  "power-load": "Periksa penggunaan listrik per jam sebuah wilayah. Hitung kurva beban harian, jam puncak, dan pengaruh suhu terhadap permintaan. Seberapa besar pemindahan lima persen beban puncak ke jam lain akan menurunkan kapasitas yang dibutuhkan? Usulkan dua cara praktis untuk melakukannya.",
+  "price-tests": "Ukur bagaimana perubahan harga memengaruhi penjualan. Untuk setiap produk hitung elastisitas harga permintaan dan perubahan keuntungan, lalu pisahkan produk yang tahan terhadap kenaikan harga dari produk yang sensitif. Di mana harga harus naik, dan di mana perubahan harus dibatalkan?",
+  "product-returns": "Analisis catatan pengembalian berdasarkan alasannya. Untuk setiap kategori cari alasan yang paling sering, total biaya per pengembalian, dan waktu sampai pengembalian. Berapa banyak pengembalian yang bisa dicegah dengan memperbaiki ukuran, deskripsi, atau kemasan? Perkirakan penghematan tahunannya.",
+  "production": "Evaluasi tujuan biaya, kualitas, dan kapasitas dalam sistem produksi. Tentukan batasannya, bandingkan alternatif, dan jelaskan opsi Pareto-optimal.",
+  "queries": "Periksa kinerja query database. Gunakan ukuran tabel, jenis indeks, baris yang dipindai, durasi query, dan konkurensi untuk menentukan optimasi yang paling efektif.",
+  "reviews": "Periksa skor ulasan produk. Untuk setiap produk hitung rating rata-rata, pangsa ulasan bintang satu, dan perbedaan pembeli terverifikasi. Apakah waktu sejak pembelian mengubah rating? Tunjukkan kelompok ulasan yang terlihat tidak dapat dipercaya.",
+  "sales": "Analisis penjualan dan permintaan harian. Hitung total pesanan mingguan dan total pesanan per bulan kalender lengkap, tingkat pertumbuhan, serta rata-rata bergerak 7 hari dan 30 hari secara kronologis. Tentukan tren dasar pesanan dan musiman mingguan. Sebutkan tanggal terakhir dalam dataset secara eksplisit dan buat perkiraan pesanan harian untuk 30 hari kalender berikutnya setelah tanggal tersebut. Anggap tidak adanya data aktual masa depan sebagai hal yang wajar; turunkan perkiraan dari data riwayat yang tersedia dan jelaskan metode serta asumsinya. Laporkan juga total perkiraan 30 hari dan ketidakpastiannya.",
+  "segments": "Segmentasikan pelanggan menggunakan K-means. Jangan gunakan customer_id sebagai fitur clustering. Analisis annual_spend, visits_month, avg_basket, months_member, dan returns. Jelaskan pengaruh perbedaan skala fitur dan standardisasi fitur numerik sebelum clustering. Bandingkan solusi untuk k=2 sampai k=6; gunakan metode elbow dan silhouette untuk membenarkan jumlah cluster yang tepat. Laporkan ukuran setiap cluster, centroid dalam satuan asli yang tidak distandardisasi, dan ciri pembedanya. Tafsirkan segmen dari sudut pandang bisnis; jangan mengarang kesimpulan yang tidak didukung data.",
+  "servers": "Analisis cluster server terdistribusi. Gunakan CPU, memori, beban permintaan, dan latensi per node untuk menghitung bottleneck, kapasitas yang dibutuhkan, dan distribusi beban.",
+  "solar": "Evaluasi output harian pembangkit tenaga surya. Hitung produksi yang diharapkan dari jam sinar matahari, temukan hari yang kurang dari harapan, dan pisahkan penyebabnya (panas, debu, gangguan). Perkirakan berapa kilowatt-jam dan berapa uang yang dihasilkan pembersihan panel.",
+  "stock-levels": "Nilai daftar stok gudang. Untuk setiap produk hitung berapa hari stok tersisa dan titik pemesanan ulangnya, lalu pisahkan produk yang hampir habis dari yang stoknya berlebihan. Cantumkan uang yang terikat dalam stok berlebih dan pesanan yang harus dilakukan hari ini.",
+  "store-visits": "Periksa catatan harian pengunjung dan penjualan jaringan toko. Untuk setiap toko hitung konversi dari pengunjung menjadi pembeli dan pendapatan per pembeli, lalu bandingkan hari kerja dengan akhir pekan. Apakah jumlah staf memengaruhi konversi? Rekomendasikan dua perubahan yang paling menghasilkan uang.",
+  "subscriptions": "Analisis churn langganan. Cari tingkat churn bulanan, nilai seumur hidup pelanggan, dan tanda yang membedakan pelanggan yang pergi dari yang bertahan. Pelanggan mana yang akan pergi? Hitung jumlah maksimum yang bisa dibelanjakan untuk mempertahankan mereka.",
+  "suppliers": "Bandingkan pemasok dari segi harga, kualitas, dan pengiriman. Hitung biaya unit sebenarnya setiap pemasok dengan menambahkan cacat dan keterlambatan pengiriman ke harga. Di mana risiko bergantung pada satu pemasok? Usulkan cara membagi pesanan dan di antara siapa.",
+  "supply": "Optimalkan rencana pasokan antara gudang dan titik pengiriman. Temukan solusi distribusi yang meminimalkan total biaya dari permintaan, kapasitas, dan biaya transportasi per unit.",
+  "token-unlocks": "Analisis jadwal unlock sebuah token. Hitung pertumbuhan pasokan yang beredar, tekanan jual yang datang pada setiap periode, dan bobot pangsa tim serta investor. Temukan periode dengan pertumbuhan pasokan tercepat dan bandingkan dengan volume harian.",
+  "trade-journal": "Tinjau jurnal seorang trader. Hitung tingkat kemenangan, rata-rata kemenangan dan kekalahan, nilai harapan per perdagangan, dan pangsa yang diambil biaya. Pasangan, arah, dan waktu penahanan mana yang merugi? Tunjukkan kesalahan yang berasal dari kebiasaan dengan data.",
+  "validators": "Evaluasi validator jaringan proof-of-stake. Hitung imbal hasil tahunan sebenarnya delegator setelah komisi dan blok yang terlewat. Ukur berapa validator yang memegang sebagian besar stake dan usulkan pembagian yang menghasilkan baik tanpa menambah sentralisasi.",
+  "wallet-activity": "Periksa bagaimana wallet di sebuah chain digunakan. Kelompokkan wallet berdasarkan frekuensi transaksi, volume, dan jumlah aplikasi, lalu hitung kontribusi setiap kelompok ke jaringan. Berapa pangsa pengguna baru yang masih aktif setelah bulan ketiga?",
+  "water-network": "Cari kebocoran dalam jaringan air sebuah kota. Untuk setiap zona hitung selisih antara air yang dipasok dan ditagih, aliran malam, dan hubungannya dengan tekanan. Sebutkan tiga zona di mana kebocoran paling mungkin terjadi dan berapa meter kubik per tahun yang akan dihemat perbaikan.",
+  "wind-turbines": "Bandingkan kinerja turbin angin. Hitung daya yang seharusnya dihasilkan setiap turbin pada kecepatan anginnya, lalu temukan turbin yang tertinggal dan energi yang hilang. Bisakah getaran dan suhu oli menjadi tanda awal gangguan? Tulis urutan perawatan beserta alasannya.",
+  "ad-campaigns": "Bandingkan kampanye iklan. Hitung rasio klik-tayang (click-through rate), biaya per pelanggan, dan pengembalian belanja iklan (return on ad spend) untuk setiap saluran. Temukan kampanye yang efisiensinya turun saat anggaran membesar dan distribusikan ulang total anggaran yang sama agar menghasilkan lebih banyak penjualan.",
+  "app-crashes": "Analisis catatan crash aplikasi seluler. Hitung tingkat crash dan jumlah pengguna yang terdampak menurut versi, perangkat, dan layar. Masalah mana, yang dimulai dari versi mana, yang mengenai paling banyak pengguna? Tetapkan ambang di mana rilis harus dihentikan.",
+  "bakery-waste": "Periksa produksi dan limbah toko roti. Hitung porsi yang tidak terjual menurut hari dan produk, penjualan yang hilang, dan berapa biaya keduanya. Bagaimana cuaca dan hari dalam seminggu mengubah permintaan? Rekomendasikan berapa banyak dari setiap produk yang harus dipanggang besok.",
+  "bike-share": "Periksa catatan stasiun sistem berbagi sepeda. Hitung penyewaan menurut cuaca dan jam, serta stasiun yang kehabisan sepeda atau meluap. Rencanakan berapa sepeda yang harus dipindahkan van malam dari stasiun mana ke stasiun mana.",
+  "bug-tracker": "Periksa laporan bug. Hitung waktu perbaikan menurut modul dan tingkat keparahan (severity), tingkat pembukaan ulang, dan backlog. Bagian kode mana yang menghasilkan delapan puluh persen bug? Tulis urutan perbaikan untuk dua minggu ke depan.",
+  "bus-line": "Analisis perjalanan jalur bus. Cari bagaimana tingkat keterisian dan keterlambatan berubah sepanjang hari, bus-bus yang tiba bergerombol, dan perjalanan yang berjalan kosong. Tulis rencana headway baru yang mempersingkat waktu tunggu dengan jumlah bus yang sama.",
+  "ci-builds": "Analisis catatan build tim perangkat lunak. Cari tingkat kegagalan, durasi median, waktu yang dihemat oleh cache, dan tes yang flaky. Hitung jam pengembang yang hilang karena menunggu dan urutkan tiga perbaikan yang akan menghemat waktu paling banyak.",
+  "cloud-cost": "Periksa tagihan cloud perusahaan. Hitung biaya per jam dan kapasitas menganggur (idle) per layanan, lalu temukan sumber daya yang bisa dimatikan atau diperkecil. Pisahkan yang akan lebih murah jika direservasi dan tuliskan penghematan bulanan langkah demi langkah.",
+  "coffee-shop": "Periksa pesanan kedai kopi. Hitung seberapa sibuk setiap jam, ukuran keranjang belanja, dan waktu tunggu. Item apa saja yang dibeli bersamaan, dan di jam berapa barista kedua menguntungkan? Usulkan dua promo yang akan menaikkan rata-rata keranjang belanja.",
+  "cold-chain": "Audit pengiriman rantai dingin (cold-chain). Temukan pengiriman yang melewati batas suhu, berapa lama mereka berada di atas batas itu, dan bagaimana hubungannya dengan pembusukan. Apakah masalahnya kendaraan, rute, atau musim? Tetapkan ambang alarm yang menunjukkan risiko pembusukan sejak dini.",
+  "container-port": "Periksa kedatangan kapal di pelabuhan kontainer. Hitung waktu tunggu dan penanganan, gerakan per crane per jam, dan keterisian dermaga (berth). Apakah keterlambatan disebabkan oleh crane, dermaga, atau kapal yang datang bersamaan? Pilih langkah termurah yang menambah kapasitas.",
+  "crop-trial": "Nilai hasil uji benih dan pupuk. Hitung hasil panen rata-rata menurut varietas dan dosis, apakah perbedaannya signifikan, dan interaksi antara keduanya. Opsi mana yang paling menguntungkan setelah biaya pupuk? Tulis rencana untuk uji berikutnya.",
+  "dairy-herd": "Periksa catatan kawanan peternakan sapi perah. Bandingkan hasil susu per sapi menurut usia, pakan, dan hari laktasi, lalu temukan sapi yang tidak menutupi biaya pakannya. Sapi mana yang menunjukkan tanda peringatan pada kualitas susu? Tulis rencana pemberian pakan dengan tiga kelompok.",
+  "deliveries": "Nilai pengiriman tim kurir. Hitung tingkat tepat waktu, menit per kilometer, dan penyebab keterlambatan (hujan, jarak, kendaraan, jam). Waktu janji berapa yang akan membuat sembilan puluh persen pesanan tiba tepat waktu?",
+  "earthquakes": "Periksa katalog gempa. Buat hubungan magnitudo–frekuensi dan hitung b-value, lalu cari distribusi kedalaman dan gugusan gempa susulan. Tunjukkan di bawah magnitudo berapa katalog tidak lengkap, dan jelaskan mengapa data ini tidak cukup untuk memprediksi gempa.",
+  "fleet": "Periksa biaya bahan bakar dan perawatan armada kendaraan. Hitung total biaya per kilometer dan pisahkan pengaruh usia dan muatan terhadap konsumsi. Kendaraan mana yang harus dijual dan mana yang diservis? Tunjukkan dalam berapa bulan kendaraan pengganti balik modal.",
+  "flight-delays": "Periksa keterlambatan penerbangan menurut penyebabnya. Hitung keterlambatan rata-rata menurut bandara, jam, dan alasan, keterlambatan berantai (knock-on), dan tingkat pembatalan. Berapa banyak keterlambatan keberangkatan yang dikejar di udara? Sebutkan penyebab yang memengaruhi paling banyak penumpang dan cara memperbaikinya.",
+  "greenhouse": "Analisis catatan iklim rumah kaca. Hitung waktu yang dihabiskan di luar rentang suhu dan kelembapan yang nyaman, dan cari bagaimana CO₂ dan cahaya berhubungan dengan pertumbuhan. Tunjukkan pengaturan pemanasan dan ventilasi mana yang paling boros energi dan usulkan pengaturan baru.",
+  "irrigation": "Periksa catatan kelembapan tanah dan irigasi sebuah lahan. Hitung berapa banyak kelembapan turun per hari serta porsi suhu dan hujan di dalamnya. Temukan irigasi yang dilakukan terlalu awal atau terlalu lambat dan usulkan aturan penyiraman yang menghemat air setidaknya sepuluh persen.",
+  "llm-evals": "Bandingkan hasil evaluasi model bahasa. Untuk setiap model, hitung skor rata-rata, waktu respons, dan biaya per jawaban benar. Pada jenis tugas apa model-model itu berbeda, dan seberapa andal selisihnya? Tulis aturan routing yang menyebutkan model mana yang dipakai untuk tugas mana.",
+  "login-logs": "Cari perilaku tidak biasa dalam catatan masuk (sign-in). Hitung bagaimana upaya yang gagal tersebar menurut negara, jam, dan perangkat, dan pisahkan yang tampak seperti penebakan kata sandi dari kesalahan pengguna biasa. Usulkan ambang perlindungan yang tidak mengganggu pengguna asli.",
+  "network-traffic": "Analisis catatan lalu lintas jaringan kantor. Cari jam-jam ketika bandwidth penuh, bagaimana packet loss berhubungan dengan latensi, dan lalu lintas keluar yang tidak biasa. Apakah lebih bijak memperlebar jalur atau memprioritaskan lalu lintas? Bandingkan dengan angka.",
+  "page-speed": "Periksa halaman situs untuk kecepatan dan konversi. Hitung berapa banyak setiap detik tambahan pemuatan menurunkan konversi dan pisahkan sumber kelambatannya (gambar, skrip, server). Urutkan sepuluh halaman pertama yang harus dipercepat menurut pendapatan yang diharapkan.",
+  "parking": "Periksa tingkat keterisian tempat parkir. Hitung keterisian menurut jam dan hari, mobil yang ditolak, dan lama parkir rata-rata. Usulkan tarif yang menaikkan pendapatan dan memperpendek antrean dengan mengubah harga per jam, dan berikan efek yang diharapkan.",
+  "restaurant-menu": "Susun menu restoran menurut profitabilitas. Hitung margin kontribusi dan popularitas setiap hidangan dan urutkan ke dalam empat kelompok: populer dan menguntungkan, populer tetapi tidak menguntungkan, menguntungkan tetapi tidak populer, dan bukan keduanya. Pilih dengan alasan hidangan mana yang harganya dinaikkan, dibuat lebih murah, atau dihapus dari menu.",
+  "support-tickets": "Periksa tiket tim dukungan. Hitung waktu respons pertama dan waktu penyelesaian menurut saluran dan topik, lalu cari setelah berapa lama kepuasan turun. Sebutkan topik yang bisa diselesaikan dengan jawaban siap pakai dan jam yang akan dihemat.",
+  "taxi-trips": "Analisis perjalanan taksi. Hitung penghasilan menurut jam dan distrik, waktu kosong di antara perjalanan, dan pendapatan per kilometer. Di jam dan distrik mana pengemudi sebaiknya menghabiskan shift delapan jam, dan berapa banyak tambahan penghasilannya?",
+  "traffic-counts": "Nilai hitungan lalu lintas di persimpangan. Hitung jam sibuk, kecepatan rata-rata, dan panjang antrean untuk setiap arah. Apakah waktu lampu hijau sebanding dengan jumlah mobil di setiap arah? Susun rencana sinyal baru yang menurunkan total waktu tunggu.",
+  "training-run": "Periksa log pelatihan model. Cari kapan loss pelatihan dan loss validasi berpisah, pengaruh perubahan learning rate, dan lonjakannya (spike). Di mana overfitting dimulai, dan pada step berapa pelatihan seharusnya dihentikan? Rekomendasikan pengaturan untuk run berikutnya.",
+  "basketball": "Bandingkan efisiensi pemain basket. Hitung kontribusi per menit, persentase tembakan sebenarnya (true shooting percentage), dan tingkat turnover. Temukan pemain yang berkontribusi besar dalam waktu bermain yang sedikit. Susun tim lima pemain yang paling seimbang dalam anggaran gaji yang tetap.",
+  "call-center": "Periksa catatan per setengah jam sebuah pusat panggilan (call centre). Hitung waktu tunggu, porsi penelepon yang menyerah, dan beban per agen. Berapa agen yang dibutuhkan setiap slot waktu agar delapan puluh persen panggilan dijawab dalam 20 detik? Sarankan rencana shift.",
+  "chess": "Analisis permainan catur. Hitung skor Putih berdasarkan pembukaan dan hasil yang diharapkan dari selisih rating, lalu temukan pembukaan yang hasilnya lebih baik dari yang diharapkan. Apakah permainan lebih sering kalah karena tekanan waktu atau karena blunder? Tulis rekomendasi untuk latihan.",
+  "exam-scores": "Periksa hasil ujian sebuah sekolah. Hitung rata-rata dan sebaran per mata pelajaran, bagaimana mata pelajaran saling berhubungan, serta pengaruh waktu belajar dan ketidakhadiran. Dengan ukuran apa kamu akan menemukan siswa yang membutuhkan dukungan? Sarankan rencana yang membangun dan tidak memberi label kepada siapa pun.",
+  "football": "Periksa statistik pertandingan sebuah liga sepak bola. Hitung gol yang diharapkan (expected goals) dari kualitas tembakan, lalu bahas porsi keberuntungan pada tim yang mencetak gol lebih banyak atau lebih sedikit dari yang diharapkan. Berapa poin nilai bermain di kandang? Temukan dua statistik yang paling baik menjelaskan hasil pertandingan.",
+  "game-economy": "Periksa ekonomi di dalam sebuah game. Hitung emas yang dibuat dan dibelanjakan setiap hari, inflasi, dan bagaimana harga item bergerak. Kapan ekonomi kehilangan keseimbangannya dan pembaruan (update) mana yang menyebabkannya? Usulkan dua cara mengeluarkan emas dari peredaran tanpa membuat pemain kesal.",
+  "hiring": "Nilai proses perekrutan sebuah perusahaan. Hitung tingkat lolos setiap tahap, waktu per posisi, dan biaya per perekrutan berdasarkan sumber lamaran. Di mana proses paling sering tersendat? Tulis perubahan yang akan memperpendek proses tanpa kehilangan kandidat yang bagus.",
+  "hotel-bookings": "Analisis catatan pemesanan sebuah hotel. Hitung tingkat pembatalan berdasarkan waktu pemesanan di muka (lead time), kanal, dan harga. Berapa kamar yang bisa dijual melebihi kapasitas (overbooking) agar kamar kosong berkurang tetapi tidak ada tamu yang ditolak? Tulis rekomendasi harga berdasarkan musim.",
+  "housing": "Periksa iklan rumah. Buat model sederhana yang menjelaskan harga per meter persegi berdasarkan usia, lantai, jarak ke pusat, dan jumlah kamar. Temukan iklan yang harganya jauh di bawah atau di atas yang ditunjukkan model. Urutkan sepuluh iklan terbaik untuk pembeli dengan anggaran terbatas, beserta alasannya.",
+  "light-curve": "Periksa pengukuran kecerahan sebuah bintang. Cari penurunan kecil yang berulang pada interval teratur, lalu hitung periodenya, kedalamannya, dan durasinya. Mungkinkah ini planet yang lewat di depannya, atau hanya derau (noise)? Perkirakan ukuran planet relatif terhadap bintang dari kedalamannya dan sebutkan ketidakpastiannya.",
+  "machine-vibration": "Periksa catatan getaran dan suhu sebuah mesin. Tetapkan rentang kerja normal, lalu hitung perubahan sebelum kerusakan dan berapa jam sebelumnya perubahan itu bisa terlihat. Pilih ambang peringatan dini dan tunjukkan dengan angka keseimbangan antara alarm palsu dan kerusakan yang terlewat.",
+  "museum-visitors": "Analisis catatan pengunjung sebuah museum. Hitung pengunjung berdasarkan hari, cuaca, dan pameran khusus, pendapatan tiket, serta antrean di loket. Apakah hari gratis benar-benar membawa pengunjung baru? Tulis rekomendasi untuk staf dan kalender pameran.",
+  "newsletter": "Periksa pengiriman sebuah buletin e-mail. Hitung tingkat pembukaan (open rate), klik, dan berhenti berlangganan (unsubscribe), lalu pisahkan pengaruh panjang subjek, hari dalam seminggu, dan jam. Rekomendasikan frekuensi pengiriman yang menumbuhkan pendapatan tanpa kehilangan lebih banyak pelanggan.",
+  "online-course": "Analisis catatan siswa sebuah kursus daring. Hitung tingkat penyelesaian, bab tempat paling banyak orang berhenti, dan sejauh mana perilaku minggu pertama menentukan hasil akhir. Buat aturan yang menunjukkan sejak dini siapa yang akan berhenti, lalu ukur seberapa akurat aturan itu.",
+  "podcast": "Analisis episode sebuah podcast. Hitung jumlah dengar pada minggu pertama, tingkat penyelesaian, dan laju pertumbuhan, lalu pisahkan pengaruh tamu, durasi, dan hari rilis. Menit berapa yang paling cocok untuk iklan? Sarankan rencana untuk musim berikutnya.",
+  "quality-control": "Nilai pengukuran sebuah lini produksi secara statistik. Hitung rata-rata dan sebaran serta nilai Cp dan Cpk, lalu temukan kelompok yang melanggar batas kendali atau mengalami pergeseran (drift). Jika batas komponen adalah 24.90–25.10 mm, berapa komponen yang menjadi barang rusak (scrap)? Sarankan perbaikannya.",
+  "reaction-rate": "Nilai pengukuran laju sebuah reaksi kimia. Hitung orde reaksi dan konstanta laju, lalu temukan energi aktivasi dengan hubungan Arrhenius. Seberapa besar pengaruh kesalahan pengukuran terhadap hasil? Tunjukkan percobaan yang tidak cocok dengan model dan pilih yang harus diulang.",
+  "running-log": "Periksa catatan latihan seorang pelari. Hitung pertumbuhan jarak mingguan, bagaimana pace berkembang pada detak jantung tertentu, dan pengaruh istirahat. Tunjukkan minggu-minggu dengan beban yang terlalu besar, lalu buat draf rencana umum delapan minggu untuk lomba sepuluh kilometer.",
+  "search-queries": "Periksa kueri sebuah situs di mesin pencari. Bangun tingkat klik-tayang (click-through rate) yang diharapkan pada setiap posisi, lalu hitung kueri yang tidak mencapai tingkat itu dan kunjungan yang hilang. Temukan kueri yang dengan perbaikan kecil bisa naik ke tiga besar, dan tulis prioritas kontennya.",
+  "social-posts": "Analisis postingan sebuah akun media sosial. Hitung tingkat interaksi (engagement rate) berdasarkan format, jam, dan panjang, lalu temukan postingan yang sedikit dilihat tetapi banyak mendapat interaksi. Apa kesamaan postingan yang membawa pengikut baru? Buat rencana postingan untuk satu minggu.",
+  "survey": "Periksa hasil survei pelanggan. Hitung skor promotor bersih (net promoter score) dan kepuasan berdasarkan kelompok usia dan produk. Sub-skor mana yang paling menentukan rekomendasi? Bagaimana bias dari mereka yang menjawab bisa memengaruhi hasil? Tulis kesimpulan tiga kalimat untuk manajemen.",
+  "video-retention": "Nilai konten sebuah kanal video. Hitung waktu tonton, tingkat klik-tayang (click-through rate), dan di titik mana penonton pergi. Pisahkan video dengan judul bagus yang kehilangan penontonnya dari kasus sebaliknya. Sarankan topik, durasi, dan 30 detik pertama untuk lima video berikutnya.",
+};
+
 /** Every task a session can send: the weather station, then the others with malto's spread evenly among ours. */
 export const TASKS = [
   { id: "weather", kind: "series", question: DATA_QUESTION, followUps: FOLLOW_UPS, build: dataPrompt },
-  ...spread(OUR_TASKS, MALTO_TASKS).map(([id, kind, tr, en, header, row]) => ({
-    id, kind, question: { tr, en }, header, row,
-    build: (lang, tokens, seed) => tablePrompt({ tr, en }[lang] ?? tr, header, row, tokens, seed),
-  })),
+  ...spread(OUR_TASKS, MALTO_TASKS).map(([id, kind, tr, en, header, row]) => {
+    const question = { id: TASK_QUESTIONS_ID[id] ?? en, tr, en };
+    return {
+      id, kind, question, header, row,
+      build: (lang, tokens, seed) => tablePrompt(question[lang] ?? question.id, header, row, tokens, seed),
+    };
+  }),
 ];
 
 /** `few` spread evenly among `many`, both in their own order. */
@@ -957,7 +1063,7 @@ export const taskAt = (n) => TASKS[((Math.trunc(Number(n) || 0) % TASKS.length) 
 export const taskOffset = (address) => [...String(address)].reduce((n, ch) => (n * 31 + ch.codePointAt(0)) % 99991, 7) % TASKS.length;
 
 /** A task in one sentence, for the screen. */
-export const taskSummary = (task, lang) => (task.question[lang] ?? task.question.tr).split(/(?<=[.!?])\s/)[0];
+export const taskSummary = (task, lang) => (task.question[lang] ?? task.question.id ?? task.question.tr).split(/(?<=[.!?])\s/)[0];
 
 /**
  * How many tokens Qwen's tokenizer makes of a text, roughly: every digit is a token of its own and punctuation mostly
@@ -1014,6 +1120,28 @@ const GENERAL_FOLLOW_UPS = {
     "Sonuçlarını izlemek için üç gösterge seç; her biri için bugünkü değeri ve hedefi yaz.",
     "En şaşırtıcı bulgunu seç ve tersini savunan bir itiraz yaz; sonra veriyle cevapla.",
   ],
+  id: [
+    "Ringkas tiga temuan paling penting dalam data ini dengan angka.",
+    "Berikan nilai terkecil, terbesar, dan rata-rata tiap kolom numerik dalam tabel singkat.",
+    "Temukan baris yang terlihat seperti pencilan atau kesalahan; untuk masing-masing berikan baris, nilai, dan mengapa terlihat salah.",
+    "Temukan hubungan terkuat antara dua kolom tabel dan jelaskan dengan angka.",
+    "Bagi tabel menjadi dua bagian dan bandingkan perbedaan paling jelas di antara keduanya.",
+    "Sebutkan lima baris tertinggi dan lima terendah menurut ukuran yang kamu pilih, dan jelaskan ukurannya.",
+    "Hitung ulang dan periksa salah satu hasilmu di atas; perbaiki bila menemukan perbedaan.",
+    "Berikan dua rekomendasi praktis dari data ini dan dampak yang kamu harapkan dari masing-masing.",
+    "Bahas seberapa andal hasil ini: celah data, asumsi, dan batas.",
+    "Jelaskan temuan kepada orang yang baru mengenal subjek ini dalam tiga kalimat.",
+    "Sebutkan satu pertanyaan penting yang tidak bisa dijawab data ini dan data tambahan yang dibutuhkannya.",
+    "Bila ada kolom kategorikal, bandingkan rata-rata antar kelompoknya; kalau tidak, bagi baris menjadi tiga bagian sama besar dan bandingkan.",
+    "Temukan kolom dengan variasi terbesar dan jelaskan alasannya dari data.",
+    "Ringkas analisis ini sebagai laporan dengan tiga judul: angka penting, temuan, dan rekomendasi.",
+    "Kolom baru apa yang paling membantu tabel ini? Tulis cara menghitungnya dari kolom yang ada.",
+    "Temukan detail yang terlewat analisis pertamamu dan katakan apakah itu mengubah hasil.",
+    "Tulis kesimpulan yang mudah ditarik dari data ini tetapi salah, dan tunjukkan mengapa salah.",
+    "Bila manajer melihat tabel ini untuk mengambil satu keputusan, keputusan apa itu? Dukung dengan dua angka.",
+    "Pilih tiga indikator untuk mengikuti hasilmu; berikan nilai hari ini dan target untuk masing-masing.",
+    "Pilih temuan paling mengejutkanmu dan tulis keberatan terhadapnya; lalu jawab dengan data.",
+  ],
   en: [
     "Summarise the three most important findings in this data with numbers.",
     "Give the smallest, largest and average value of each numeric column in a short table.",
@@ -1051,6 +1179,16 @@ const KIND_FOLLOW_UPS = {
       "Bir sütundaki değişim başka bir sütuna gecikmeyle mi yansıyor? Tablodan bir örnekle göster.",
       "İlk elli satırı son elli satırla karşılaştır: ne değişmiş, ne aynı kalmış?",
     ],
+    id: [
+      "Pada periode mana kenaikan tercepat dan pada periode mana penurunan tercepat? Berikan awal, akhir, dan perubahannya dalam angka.",
+      "Apakah ada pola yang berulang secara teratur? Bila ada, pada jam atau hari apa, dan seberapa besar?",
+      "Dari rentang paling baru, berikan perkiraan beralasan untuk periode berikutnya dan nyatakan ketidakpastiannya.",
+      "Bandingkan rata-rata bergerak tujuh baris dengan nilai mentah: perubahan yang kamu lihat nyata atau derau?",
+      "Temukan rentetan kenaikan atau penurunan tanpa putus terpanjang; berikan awal dan panjangnya.",
+      "Tetapkan ambang untuk dipakai sebagai aturan alarm dan sebutkan lima waktu pertama ambang itu dilewati.",
+      "Apakah perubahan pada satu kolom muncul pada kolom lain dengan jeda? Tunjukkan dengan contoh dari tabel.",
+      "Bandingkan lima puluh baris pertama dengan lima puluh terakhir: apa yang berubah dan apa yang tetap sama?",
+    ],
     en: [
       "In which period is the fastest rise and in which the fastest fall? Give the start, the end and the change in numbers.",
       "Is there a pattern that repeats regularly? If so, at which hours or days, and how large is it?",
@@ -1072,6 +1210,16 @@ const KIND_FOLLOW_UPS = {
       "Kaynağın yalnız on kayda yetse hangilerine harcardın? Sıralayıp gerekçesini yaz.",
       "Tipik bir kayıt nasıl görünüyor? Her sütun için medyanı yaz ve uç değerlerle karşılaştır.",
       "İki sütunun oranından yeni bir gösterge türet ve en dikkat çekici üç sonucu ver.",
+    ],
+    id: [
+      "Letakkan lima catatan terbaik dan lima terburuk berdampingan; apa yang menjelaskan perbedaannya?",
+      "Urutkan catatan menjadi tiga kelompok, baik, sedang, dan lemah; berikan batas dan ukuran tiap kelompok.",
+      "Usulkan ukuran yang menggabungkan kolom menjadi satu skor, tulis rumusnya, dan urutkan sepuluh catatan pertama.",
+      "Kolom mana yang paling menentukan hasil? Tunjukkan dengan dua contoh dari tabel.",
+      "Temukan catatan yang berkinerja buruk dalam kondisi baik, atau sebaliknya, dan komentari.",
+      "Bila kamu hanya punya sumber daya untuk sepuluh catatan, mana yang kamu pilih? Urutkan dan berikan alasanmu.",
+      "Seperti apa catatan yang khas? Berikan median tiap kolom dan bandingkan dengan nilai ekstremnya.",
+      "Turunkan indikator baru dari rasio dua kolom dan berikan tiga hasil paling mencoloknya.",
     ],
     en: [
       "Put the five best and the five worst records side by side; what explains the difference?",
@@ -1095,6 +1243,16 @@ const KIND_FOLLOW_UPS = {
       "Süre ya da tutarın dağılımını özetle: medyan, yüzde doksanlık dilim ve en uç değer.",
       "Bir haftalık iyileştirme planı yaz: önce neyi düzeltirdin, hangi sayıyla takip ederdin?",
     ],
+    id: [
+      "Pada kelompok atau waktu apa catatan terkonsentrasi? Berikan bagiannya sebagai persentase.",
+      "Apa kesamaan catatan yang berakhir buruk? Bandingkan dengan yang berakhir baik.",
+      "Temukan lima catatan paling mahal dan bahas apakah bisa dicegah.",
+      "Berikan tingkat keberhasilan atau masalah tiap kelompok dalam tabel kecil.",
+      "Tarik aturan sederhana berbentuk \"bila ... maka ...\" dari catatan ini dan katakan pada berapa baris aturan itu berlaku.",
+      "Periksa tiga catatan yang terlihat tidak konsisten atau mencurigakan dan tulis kemungkinan alasannya.",
+      "Ringkas bagaimana durasi atau jumlah tersebar: median, persentil kesembilan puluh, dan nilai ekstrem.",
+      "Tulis rencana perbaikan untuk satu minggu: apa yang kamu perbaiki lebih dulu, dan angka apa yang kamu ikuti?",
+    ],
     en: [
       "In which group or time of day do the records concentrate? Give its share as a percentage.",
       "What do the records that ended badly have in common? Compare them with those that ended well.",
@@ -1115,6 +1273,14 @@ const KIND_FOLLOW_UPS = {
       "İki değişken birlikte değişince etkisi tek tek etkilerinin toplamından farklı mı? Göster.",
       "Bu deneyden pratikte kullanılacak tek bir ayar seçilse hangisi olurdu? Ne kadar kazandırır?",
     ],
+    id: [
+      "Temukan perbedaan terbesar antar kelompok; bisakah kebetulan menjelaskannya?",
+      "Apakah ada faktor perancu yang bisa merusak hasil? Berikan contoh dari data.",
+      "Rancang eksperimen berikutnya untuk mengonfirmasi temuan: variabel apa, berapa pengulangan, ukuran apa?",
+      "Pada kondisi mana hasil paling konsisten dan pada kondisi mana paling tersebar? Bandingkan sebarannya dalam angka.",
+      "Saat dua variabel berubah bersama, apakah dampaknya berbeda dari jumlah dampak terpisahnya? Tunjukkan.",
+      "Bila satu pengaturan dari eksperimen ini dipilih untuk pemakaian sehari-hari, mana itu? Berapa keuntungannya?",
+    ],
     en: [
       "Find the largest difference between the groups; could chance explain it?",
       "Is there a confounding factor that could spoil the result? Give an example from the data.",
@@ -1131,7 +1297,7 @@ const KIND_FOLLOW_UPS = {
  * general ones, in an order that changes with `seed`, so sessions do not repeat each other.
  */
 export function followUpsFor(task, lang, seed) {
-  const of = (lists) => lists?.[lang] ?? lists?.tr ?? [];
+  const of = (lists) => lists?.[lang] ?? lists?.id ?? [];
   const list = task.followUps ? [...of(task.followUps)] : [...of(KIND_FOLLOW_UPS[task.kind]), ...of(GENERAL_FOLLOW_UPS)];
   const r = seeded(seed);
   for (let i = list.length - 1; i > 0; i--) {
@@ -1149,6 +1315,12 @@ const WARM_UPS = {
     "Merhaba, birlikte bir veri analizi yapacağız: önce tablo, sonra kısa sorular. Başlamaya hazırsan \"hazırım\" yaz.",
     "İyi günler! Birazdan bir tablo ve onunla ilgili sorular geliyor. Hazır olduğunu tek kelimeyle belirt: \"hazırım\".",
   ],
+  id: [
+    "Hai! Sebentar lagi saya akan mengirim tabel data dan menanyakan beberapa pertanyaan tentangnya berturut-turut. Bila siap, balas saja \"siap\".",
+    "Halo! Saya akan mengirim dataset CSV lalu beberapa pertanyaan analisis. Saat siap, jawab hanya \"siap\".",
+    "Hai, kita akan menganalisis data bersama: pertama tabelnya, lalu pertanyaan singkat. Bila siap mulai, tulis \"siap\".",
+    "Selamat siang! Tabel dan pertanyaan tentangnya akan datang berikutnya. Katakan kamu siap dalam satu kata: \"siap\".",
+  ],
   en: [
     "Hi! In a moment I will send you a data table and ask several questions about it in a row. If you are ready, just reply \"ready\".",
     "Hello! I will send you a CSV dataset and then some analysis questions. When you are ready, answer only \"ready\".",
@@ -1158,6 +1330,6 @@ const WARM_UPS = {
 };
 
 export function warmUpFor(lang, seed) {
-  const list = WARM_UPS[lang] ?? WARM_UPS.tr;
+  const list = WARM_UPS[lang] ?? WARM_UPS.id;
   return list[(seed >>> 0) % list.length];
 }

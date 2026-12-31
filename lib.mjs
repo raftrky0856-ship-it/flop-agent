@@ -510,6 +510,16 @@ export const PROMPTS = {
     "Bir mobil uygulama fikrini hayata geçirmenin adımlarını araştırma, tasarım, geliştirme, test ve yayın olarak ayrıntılı anlat.",
     "İklim değişikliğinin nedenlerini, etkilerini ve bireylerin alabileceği önlemleri ayrıntılı anlat.",
   ],
+  id: [
+    "Bagaimana panel surya menghasilkan listrik? Jelaskan prinsip kerjanya, hal yang memengaruhi efisiensi, jenis panel, dan yang perlu diperhatikan di rumah, secara rinci.",
+    "Bagaimana blockchain bekerja? Jelaskan blok, hash, metode konsensus, kelebihan, dan batasnya secara rinci dengan contoh.",
+    "Apa itu agen AI? Bagaimana dia mengambil keputusan, alat apa yang dipakai, di mana berguna, dan apa risikonya? Jelaskan secara rinci.",
+    "Berikan sepuluh tips praktis untuk bekerja fokus dan jelaskan masing-masing dengan contoh singkat.",
+    "Bandingkan GPU dan CPU secara rinci: arsitektur, paralelisme, kegunaan, dan beban kerja AI.",
+    "Bagaimana internet mengambil halaman web? Jelaskan DNS, TCP/IP, HTTPS, dan langkah browser secara berurutan dan rinci.",
+    "Jelaskan secara rinci langkah mengubah ide aplikasi mobile menjadi produk: riset, desain, pengembangan, pengujian, dan peluncuran.",
+    "Jelaskan penyebab dan dampak perubahan iklim serta yang bisa dilakukan individu, secara rinci.",
+  ],
   en: [
     "How do solar panels make electricity? Explain the working principle, what affects efficiency, the panel types and what to watch for at home, in detail.",
     "How does a blockchain work? Explain blocks, hashes, consensus methods, advantages and limits in detail, with examples.",
@@ -535,6 +545,7 @@ export function seeded(seed) {
 }
 
 export const DATA_QUESTION = {
+  id: "Di bawah ini pengukuran harian sebuah stasiun cuaca (CSV: date, temperature °C, humidity %, pressure hPa, wind km/h, rain mm). Periksa seluruh tabel dan tulis laporan rinci: tren musiman, periode terpanas dan terdingin, bulan terbasah, nilai pencilan, hubungan antarvariabel, dan tabel ringkasan bulanan singkat.",
   tr: "Aşağıda bir hava istasyonunun günlük ölçümleri var (CSV: tarih, sıcaklık °C, nem %, basınç hPa, rüzgâr km/sa, yağış mm). Tablonun tamamını incele ve ayrıntılı bir rapor yaz: mevsimsel eğilimler, en sıcak ve en soğuk dönemler, en yağışlı aylar, aykırı değerler, değişkenler arasındaki ilişkiler ve kısa bir aylık özet tablo.",
   en: "Below are a weather station's daily readings (CSV: date, temperature °C, humidity %, pressure hPa, wind km/h, rain mm). Go through the whole table and write a detailed report: seasonal trends, the warmest and coldest periods, the wettest months, outliers, relationships between the variables and a short monthly summary table.",
 };
@@ -567,25 +578,28 @@ export function dataPrompt(lang, tokens, seed) {
     rows.push(row);
     chars += row.length + 1;
   }
-  return `${DATA_QUESTION[lang] ?? DATA_QUESTION.tr}\n\n${header}\n${rows.join("\n")}`;
+  return `${DATA_QUESTION[lang] ?? DATA_QUESTION.id}\n\n${header}\n${rows.join("\n")}`;
 }
 
 // ---------- multi-turn sessions (--turns) ----------
 
 /** Asked after every multi-turn question: a short reply keeps a turn fast (the table, read in seconds, is the compute). */
 export const LONG_BRIEF = {
+  id: "Jawabanmu singkat saja: beberapa kalimat atau daftar pendek, dalam teks biasa.",
   tr: "Yanıtını kısa tut: birkaç cümle ya da kısa bir liste, düz metin olarak.",
   en: "Keep your answer short: a few sentences or a short list, in plain text.",
 };
 
 /** Stands in the history for a first answer that was nothing but noise. */
 export const LONG_NO_ANSWER = {
+  id: "Saya sudah membaca tabelnya dan siap untuk pertanyaanmu.",
   tr: "Tabloyu okudum, soruların için hazırım.",
   en: "I have read the table and am ready for your questions.",
 };
 
 /** The same after the table, whose task often asks for a whole report: the main findings now, the details turn by turn. */
 export const LONG_FIRST_BRIEF = {
+  id: `Berikan temuan utamanya saja sekarang; detailnya akan saya tanyakan pada pertanyaan berikutnya. ${LONG_BRIEF.id}`,
   tr: `Şimdi yalnızca en önemli bulguları ver; ayrıntıları sonraki sorularda soracağım. ${LONG_BRIEF.tr}`,
   en: `Give only the main findings now; I will ask for the details in the next questions. ${LONG_BRIEF.en}`,
 };
@@ -613,6 +627,28 @@ export const FOLLOW_UPS = {
     "Tabloyu iki yarıya böl ve iki dönemi sıcaklık, yağış ve nem açısından karşılaştır.",
     "Bir tarım danışmanı gibi yaz: bu verilere göre ekim, sulama ve hasat için en uygun dönemler hangileri?",
     "Bu verilerden çıkardığın sonuçların ne kadar güvenilir olduğunu tartış: veri eksikleri, sınırlar ve olası hatalar.",
+  ],
+  id: [
+    "Buat tabel ringkasan bulanan dari pengukuran: untuk tiap bulan suhu rata-rata, tertinggi, dan terendah, total hujan, dan kelembapan rata-rata.",
+    "Bandingkan hari hujan dengan hari kering: bagaimana tekanan, kelembapan, dan angin berbeda antara kedua kelompok? Jelaskan dengan angka.",
+    "Temukan nilai pencilan dan kemungkinan kesalahan pengukuran dalam tabel; untuk masing-masing berikan tanggal, nilai, dan mengapa terlihat salah.",
+    "Temukan periode hujan terpanjang dan periode kering terpanjang; berikan tanggal mulai dan berakhir serta pengukuran rata-ratanya.",
+    "Temukan perubahan suhu dan tekanan harian terbesar dan jelaskan hubungannya dengan peristiwa cuaca.",
+    "Bahas hubungan antara suhu dan kelembapan, tekanan dan hujan, serta angin dan hujan; tunjukkan yang kuat dan lemah dengan contoh hari.",
+    "Bandingkan rata-rata menurut musim (dingin, semi, panas, gugur) dan jelaskan ciri tiap musim.",
+    "Hitung rata-rata mingguan; sebutkan minggu terpanas, terdingin, terbasah, dan paling berangin beserta tanggalnya.",
+    "Jelaskan iklim setempat dari pengukuran ini: menyerupai tipe iklim apa dan mengapa? Apa artinya untuk pertanian dan kehidupan sehari-hari?",
+    "Dari tren 30 hari terakhir, buat perkiraan beralasan untuk minggu berikutnya.",
+    "Sebutkan lima temuan paling menarik dari tabel dan dukung masing-masing dengan data.",
+    "Ringkas analisis ini seperti laporan layanan cuaca: angka penting, tren, dan rekomendasi.",
+    "Bahas rata-rata bergerak suhu 7 hari: periode penghangatan dan pendinginan tercepat yang mana?",
+    "Temukan hari ketika tekanan turun tajam dan tunjukkan bagaimana hujan dan angin berubah pada hari sesudahnya.",
+    "Untuk tiap bulan sebutkan hari terpanas dan terdingin beserta tanggalnya dan komentari rentangnya.",
+    "Lihat hari dengan kelembapan di atas 85%: berapa bagian yang hujan, dan apa kesamaannya?",
+    "Urutkan sepuluh hari paling berangin dan jelaskan bagaimana tekanan dan hujan pada hari-hari itu.",
+    "Bagi tabel menjadi dua bagian dan bandingkan kedua periode untuk suhu, hujan, dan kelembapan.",
+    "Tulis sebagai penasihat pertanian: dari pengukuran ini, periode mana yang paling cocok untuk menanam, irigasi, dan panen?",
+    "Bahas seberapa andal kesimpulanmu dari pengukuran ini: celah, batas, dan kemungkinan kesalahan.",
   ],
   en: [
     "Build a monthly summary table from the readings: for each month the average, highest and lowest temperature, total rain and average humidity.",
@@ -765,6 +801,359 @@ export function identityFromWire(wire, hexToBytes) {
 }
 
 const MESSAGES = {
+  id: {
+    usage: `Kriptolia FLOP Agent {version}: membeli inference terverifikasi di FLOP Testnet dari wallet kamu sendiri.
+Penggunaan: node kfa.mjs <perintah> [opsi]
+
+Perintah:
+  miners   Periksa dan urutkan miner (tidak membelanjakan apa pun, tidak perlu wallet)
+  status   Saldo, jurnal, dan channel yang tertunda
+  claim    Minta grant agent ke faucet (grant awal lebih dulu; lalu dua kali yang kamu bayarkan sejak grant terakhir, minimal 10 FLOP; harus ada sesi yang settle di antaranya)
+  spend    Buka sesi berbayar dengan miner terbaik; channel yang macet di-refund sendiri
+  recover  Periksa channel tertunda; refund yang sudah kedaluwarsa
+  skip     Daftar miner yang tidak pernah dipilih alat ini (misalnya miner kamu sendiri): --add <alamat> menambah, --remove <alamat> menghapus; tanpa opsi menampilkan daftarnya
+
+Opsi:
+  --keystore <file>        flop-wallet-*.json dari DID Studio (wajib kecuali miners)
+  --rpc <wss://...>         endpoint jaringan untuk terhubung (resmi bila dikosongkan; cadangan: wss://flop-testnet-rpc.publicnode.com)
+  --budget <FLOP>           spend: maksimal yang dibayarkan ke miner dalam run ini (default 0.2)
+  --per-session <FLOP>      spend: pembayaran per sesi (default 0.05)
+  --max-per-session <FLOP>  maksimal per sesi; miner yang meminta lebih dilewati (default 0.5, minimal --per-session)
+  --sessions <n>            spend: maksimal sesi (default 10)
+  --model <slug>            hanya miner yang melayani model ini (misalnya qwen/qwen3-8b)
+  --input-tokens <n>        spend: perkiraan panjang tabel data yang dikirim di tiap sesi (token); sebagian besar compute, jadi sebagian besar voucher, berasal dari sini (default 16000, maksimal 30000; 0 = tanpa tabel)
+  --prompt "<teks>"         spend: prompt kamu sendiri (tidak ada tabel yang dikirim)
+  --max-tokens <n>          spend: panjang balasan (default 1024; 256 dengan --turns)
+  --turns <n>               spend: sesi multi-turn: satu channel, tabel lalu n pertanyaan dan jawaban, lalu channel ditutup dan dibayar (2–40; kami sarankan 12, atau 5 saat jaringan sangat sibuk). Compute jauh lebih banyak, jadi voucher lebih banyak, untuk pembayaran yang sama; satu sesi membayar maksimal --max-per-session dan memakan waktu maksimal sekitar 2 jam
+  --parallel <n>            spend: dengan --turns: maksimal n sesi berdampingan, masing-masing di miner-nya sendiri (default 1, maksimal 5; kami sarankan 3). Compute lebih banyak dalam waktu yang sama; pembayaran dan fee per sesi tetap sama
+  --long-window             spend: dengan --turns: window channel boleh sampai dua kali lebih panjang (maksimal 7200 blok, sekitar 3 jam; 3600 tanpanya). Turn lebih banyak untuk fee buka yang sama, jadi voucher per FLOP lebih banyak; sesi lebih lama dan bisa membayar lebih (--max-per-session harus menutupinya)
+  --claim                   spend: minta ke faucet saat saldo menipis
+  --allow-unproven          juga coba miner tanpa data FLOPScan atau tanpa sesi berbayar dalam 2 jam terakhir
+  --skip-miner <alamat>    miners, spend: miner ini tidak pernah dipilih dalam run ini (beberapa alamat dengan koma). Untuk daftar permanen: skip --add <alamat>
+  --all                     tampilkan setiap miner yang dilewati
+  --retry-minutes <menit>     claim: selama faucet sibuk atau kosong, terus mencoba selama menit ini (maksimal 720)
+  --new                     claim: membuang permintaan tersimpan dan menandatangani yang baru (bila permintaan berstatus "queued" berjam-jam dan tidak dibayar)
+  --no-wait                 spend: jangan menunggu refund channel macet (jalankan recover nanti)
+  --ignore-fees             spend: tetap belanja meski fee jaringan tinggi (tanpanya --yes tidak mulai)
+  --ignore-busy             spend: tetap mulai meski jaringan sangat sibuk (sebagian besar sesi berakhir refund; secara default tidak mulai dengan --yes)
+  --max-fee-multiplier <x>  spend: batas multiplier fee SDK (default 50; maksimal 100), bila kamu menerima fee tinggi
+  --tip <FLOP>              spend, recover: tip yang ditambahkan ke pembukaan channel (default 0.1; 0 mematikannya, maksimal 1). Selama blok penuh transaksi tanpa tip tidak masuk; di atas ~0.05 tip tidak menambah prioritas. Refund mendapat maksimal 0.1
+  --send                    recover: kirim (tanpanya hanya menampilkan)
+  --wait                    recover: tunggu sampai bisa di-refund, lalu kirim
+  --yes                     mulai tanpa bertanya
+  --lang en                 output bahasa Inggris
+  --lang tr                 output bahasa Turki
+Fee transaksi bukan bagian dari budget dan berubah mengikuti beban jaringan; spend menampilkan fee buka channel dan refund sebelum mulai.
+Alat ini memberi tahu bila ada versi baru (bertanya ke GitHub tiap 6 jam; KFA_NO_UPDATE_CHECK=1 mematikannya).
+Prompt password menyembunyikan yang kamu ketik (atau pakai variabel lingkungan FLOP_KEY_PASSWORD).`,
+    connecting: "Terhubung: {rpc}",
+    wallet: "Wallet: {address}",
+    balance: "Saldo: {free} FLOP (tersedia)",
+    loadingMiners: "Memeriksa {count} miner (FLOPScan, endpoint, kapasitas chain); ini bisa memakan 1–2 menit...",
+    loadingMinersLong: "Memeriksa {count} miner (endpoint, kapasitas chain, FLOPScan); ini bisa memakan 2–6 menit...",
+    loadingMinersAgain: "Memeriksa lagi {count} miner terbaik dari pemeriksaan terakhir; ini memakan sekitar setengah menit...",
+    githubFound: "Membaca {count} endpoint miner dari GitHub.",
+    directoryFound: "Menambahkan {count} endpoint miner baru dari direktori komunitas (model besar).",
+    skipActive: "Miner yang dilewati atas permintaanmu: {count} ({hit} di antaranya termasuk kandidat). Mereka tidak ditanya dan tidak dibayar.",
+    badMinerAddress: "{name} menerima alamat miner: 48 karakter penuh, diawali 5 (diterima: {value}).",
+    skipEmpty: "Daftar skip kamu kosong. Untuk menambah miner: node kfa.mjs skip --add <alamat miner>",
+    skipHeader: "Daftar skip kamu ({count} miner). Alat ini tidak pernah memilih mereka (miners dan spend):",
+    skipRow: "  {address}  (ditambahkan: {date})",
+    skipAdded: "Ditambahkan: {address}",
+    skipAlready: "Sudah ada di daftar: {address}",
+    skipRemoved: "Dihapus dari daftar: {address}",
+    skipNotListed: "Tidak ada di daftar: {address}",
+    skipFile: "Daftar disimpan di komputer ini: {file}",
+    skipOneAtATime: "skip: --add dan --remove tidak bisa dipakai dalam satu perintah; jalankan satu per satu.",
+    skipUnreadable: "Daftar skip tidak bisa dibaca: {file}. Alat ini tidak memilih miner tanpanya, atau bisa memilih miner yang ingin kamu lewati. Hapus file-nya dan tambahkan miner lagi: node kfa.mjs skip --add <alamat miner>",
+    githubFail: "GitHub tidak bisa dibaca ({error}); memakai daftar bawaan.",
+    rankHeader: "Miner yang bisa dipakai (terbaik lebih dulu):",
+    rankRow: "{i}. {host}  {model}  dibayar(2j) {paid}  di-refund {refunded}  terakhir dibayar {last}  antrean {inflight}  membayar {escrow} FLOP  skor {score}{note}",
+    rankPlan: "  {turns} turn ~{min} menit, voucher ≈ {voucher}",
+    cachedNote: " (cache FLOPScan)",
+    flopscanDown: "FLOPScan tidak menjawab; memakai cache 30 menit terakhirnya, dan miner tanpa data tidak dibayar.",
+    finalityWait: "Jaringan terlambat memfinalisasi blok (tertinggal {lag} blok); menunggu sebelum membuka channel...",
+    finalityStuck: "Jaringan belum memfinalisasi blok selama {min} menit; tidak ada channel baru yang dibuka, demi keamanan. Coba lagi nanti.",
+    minutesAgo: "{n} menit lalu",
+    skippedHeader: "Dilewati:",
+    skippedRow: "  {host}: {reason}",
+    skippedSummary: "{n} miner dilewati: {parts}. Untuk melihat masing-masing, tambahkan --all ke perintah.",
+    group_cap: "di atas batas per sesi",
+    group_budget: "melebihi budget atau saldo",
+    group_record: "tidak ada pembayaran atau banyak refund dalam 2 jam terakhir",
+    group_busy: "penuh atau tidak tersedia",
+    group_not_ready: "tidak siap",
+    group_unreachable: "tidak terjangkau",
+    group_no_data: "tidak ada data FLOPScan",
+    group_model: "model lain",
+    group_other: "lainnya",
+    noMiner: "Tidak ada miner yang cocok untuk dibayar saat ini.",
+    noMinerRetry: "Tidak ada miner yang cocok; memeriksa lagi dalam {sec} detik...",
+    plan: "Rencana: maksimal {budget} FLOP ke miner, {per}–{max} FLOP per sesi (yang diminta miner), maksimal {sessions} sesi (fee terpisah). Mulai? (y/n) ",
+    aborted: "Dibatalkan.",
+    feeAbove: "Multiplier fee jaringan saat ini {now}. Kami tidak menyarankan belanja di atas 50x: tiap sesi sekarang membayar ~{open} FLOP untuk membuka channel-nya, dan ~{refund} FLOP lagi untuk refund bila gagal (di luar pembayaran; fee tidak menghasilkan voucher dan tidak dihitung untuk grant faucet).",
+    feeAboveAsk: "Tetap lanjut? (y/n) ",
+    feeAboveYes: "Dengan --yes alat ini tidak belanja di atas 50x. Untuk tetap belanja, tambahkan --max-fee-multiplier {max} ke perintah.",
+    sessionStart: "[{n}] {host} · {model} · membayar {escrow} FLOP\n     Prompt: {prompt}",
+    heartbeat: "     … {min} menit; channel: {state} (blok {block})",
+    sessionOk: "[{n}] Selesai ✓ pembayaran settle ({paid} FLOP ke miner; compute diproses {gn} G_n, voucher ≈ {voucher}). Channel {channel}",
+    sessionPosted: "[{n}] Balasan terverifikasi; pembayaran dalam masa tantangan (blok {until}). Lalu: recover --wait",
+    reply: "     Balasan: {reply}",
+    sessionFail: "[{n}] Sesi gagal: {error}",
+    planLong: "Rencana: sesi multi-turn (sekitar {turns} turn masing-masing, maksimal {hours} jam), maksimal {max} FLOP per sesi, maksimal {budget} FLOP ke miner secara total, maksimal {sessions} sesi (fee terpisah). Mulai? (y/n) ",
+    longStart: "[{n}] {host} · {model} · multi-turn: {turns} turn direncanakan · window {blocks} blok (maksimal ~{min} menit, perkiraan ~{run} menit) · membayar {escrow} FLOP · target ~{gn} G_n (voucher ≈ {voucher})",
+    longTask: "     Tugas: {task}",
+    longOpening: "     Membuka channel; mengirim pertanyaan pertama yang singkat...",
+    longOpened: "     Channel terbuka ({channel}). Miner menjawab: {reply}",
+    longWait: "     Menunggu ~{min} menit untuk turn {k}: channel membuka jatah compute-nya seiring waktu (blok {block} / {until}). Biarkan jendela ini terbuka.",
+    longSend: "     Mengirim turn {k} (~{tokens} token)...",
+    longTurn: "     Turn {k} ✓ {gn} G_n · total {total} G_n · voucher ≈ {voucher} · {sec} detik",
+    longAnswer: "        Balasan: {reply}",
+    longEndWindow: "     Window channel hampir berakhir; tidak ada turn baru.",
+    longEndAllowance: "     Jatah compute channel habis; tidak ada turn baru.",
+    longAway: "     Miner tidak menjawab saat ini ({detail}). Turn tidak diproses dan channel tetap terbuka: menunggu sampai ~{min} menit, lalu turn yang sama dikirim lagi.",
+    longAwayBack: "     Miner menjawab lagi; lanjut.",
+    longAwayClose: "     Miner tidak menjawab saat ini; menunggu sampai ~{min} menit agar channel bisa ditutup dan dibayar.",
+    longEndAway: "     Miner tidak kembali; tidak ada turn baru. Channel ditutup untuk pekerjaan yang sudah dilakukan bila miner masih menerimanya.",
+    longEndRetiring: "     Miner tidak menerima turn baru di channel ini (sedang menghentikannya); menutup channel untuk pekerjaan yang sudah dilakukan.",
+    longEndDropped: "     Miner mengambil kembali kapasitas yang ditahannya untuk channel ini; channel tidak bisa lagi membayar, tidak ada turn baru.",
+    longDropped: "[{n}] Miner mengambil kembali kapasitas channel: {turns} turn yang diproses ({gn} G_n) tidak akan dibayar, dan tidak menghasilkan voucher. {paid} FLOP yang terkunci di-refund saat window berakhir (~{min} menit): recover --send atau spend berikutnya melakukannya.",
+    longEndNoCapacity: "     Kapasitas miner di chain tidak kembali; tidak ada turn baru.",
+    longCapacityWait: "     Chain tidak menunjukkan kapasitas untuk miner saat ini (mungkin sedang diukur lagi), dan channel tidak bisa membayar tanpanya. Menunggu sampai ~{min} menit...",
+    longCapacityBack: "     Kapasitas miner kembali; lanjut.",
+    longEndTurns: "     Turn yang direncanakan selesai; channel ditutup begitu bisa membayar semuanya.",
+    longEndStop: "     Berhenti diminta; tidak ada turn baru.",
+    longEndSlow: "     Miner melambat (turn terakhir {sec} detik); menutup channel sekarang agar pekerjaan yang sudah dilakukan dibayar. Miner yang sibuk bisa memotong turn pada batas waktunya sendiri, dan turn yang terpotong membawa seluruh pembayaran sesi bersamanya.",
+    longEndClosed: "     Channel tidak lagi terbuka; tidak ada turn baru.",
+    longSettleWait: "     Menunggu ~{min} menit sebelum menutup: channel membayar compute yang diproses hanya seiring waktunya tiba (blok {block} / {until}). Biarkan jendela ini terbuka.",
+    longClosing: "     Menutup channel; settlement miner bisa memakan beberapa menit...",
+    longOk: "[{n}] Selesai ✓ sesi multi-turn ditutup: {turns} turn, compute diproses {gn} G_n, voucher ≈ {voucher}; {paid} FLOP ke miner. Channel {channel}",
+    longOrphaned: "[{n}] Penutupan channel tidak bisa dikonfirmasi ({note}). {turns} turn, {gn} G_n diproses; bila miner men-settle-nya itu terhitung, kalau tidak jumlah yang terkunci di-refund saat window berakhir (~{min} menit): recover --send atau spend berikutnya melakukannya.",
+    longTurnFail: "     Turn {k} gagal: {error}",
+    longUnserved: "[{n}] Miner tidak melayani channel; pembayaran terkunci di dalamnya dan di-refund saat window berakhir (~{min} menit): recover --send atau spend berikutnya melakukannya.",
+    longBelowMinimum: "[{n}] Miner tidak melayani pembayaran ini: dia meminta minimal {min} FLOP per channel (channel ini memegang {paid} FLOP; miner menaikkan minimumnya mengikuti fee jaringan). Pembayaran terkunci di channel dan bisa di-refund saat window berakhir (~{left} menit).",
+    minLearnedServer: "     Minimum yang sama disimpan untuk {n} miner lain dari operator yang sama.",
+    longOpenFail: "     Channel terbuka tetapi miner tidak melayaninya: {error}",
+    longShrink: "     Miner menolak turn; memperpendek riwayat dan mencoba sekali lagi.",
+    longEase: "     Miner melambat (turn terakhir {sec} detik); turn berikutnya lanjut dengan tabel lebih kecil agar aman dari batas waktunya.",
+    longStopping: "Berhenti: channel ditutup begitu turn yang berjalan berakhir (sampai ~10 menit, sampai bisa membayar pekerjaan yang sudah dilakukan). Tekan Ctrl+C lagi untuk keluar seketika (lalu recover me-refund channel).",
+    longFrozen: "Pembukaan channel sebelumnya belum final; tidak ada channel baru yang dibuka. Coba lagi dalam beberapa menit.",
+    longNoOpen: "     Tidak ada channel yang dibuka ({error}); tidak ada yang dibayar, mencoba miner berikutnya.",
+    longOldRecord: "     Tidak ada channel yang dibuka: catatan transaksi sebelumnya tidak bisa diselesaikan, karena node yang terhubung tidak lagi menyimpan blok masa itu. Tidak ada yang dibayar. Jalankan sekali lewat node yang menyimpan blok lama: tambahkan --rpc {rpc} di akhir perintah.",
+    oldRecordSettled: "     Catatan pembukaan channel yang ditinggalkan run sebelumnya sudah diselesaikan: transaksi itu tidak pernah masuk blok, dan tidak ada yang dibayar.",
+    longOpenUnconfirmed: "     Transaksi buka terkirim, tetapi jaringan terlambat memfinalisasi blok, jadi hasilnya tidak terkonfirmasi tepat waktu ({error}); miner tidak ditanya apa pun.",
+    longSpendLate: "     Transaksi channel belum terfinalisasi dalam 120 detik (jaringan sibuk). Tidak menyerah: chain dipantau sampai masa hidup transaksi berakhir (~{sec} detik maksimal)…",
+    longSpendLateUnread: "     Transaksi channel belum terfinalisasi dalam 120 detik (jaringan sibuk). Tidak menyerah: chain dipantau sampai masa hidup transaksi berakhir…",
+    longSpendLanded: "     Transaksi terfinalisasi; sesi lanjut.",
+    longUnconfirmed: "[{n}] Pembukaan channel tidak bisa dikonfirmasi; bukan salah miner, jaringan lambat. Bila channel terbuka, pembayaran tetap terkunci dan di-refund saat window berakhir (~{min} menit): recover --send atau spend berikutnya melakukannya.",
+    unsignedSpend: "     Tidak ada channel yang dibuka: pandangan endpoint RPC tentang chain tertinggal saat ini, jadi SDK FLOP tidak menandatangani ({error}). Tidak ada yang terkirim dan tidak ada fee yang dibayar; mencoba lagi dalam {sec} detik.",
+    unsignedStop: "Pandangan endpoint RPC tentang chain tertinggal {n} kali berturut-turut; tidak ada yang dibayar. Jalankan lagi dalam beberapa menit; bila terus terjadi, tambahkan --rpc {rpc} di akhir perintah untuk memakai endpoint lain.",
+    longOpenFailedTx: "     Channel tidak bisa dibuka ({error}); tidak ada yang di-escrow, tetapi fee transaksi buka dibayar. Mencoba miner berikutnya.",
+    longOpenDead: "     Channel tidak bisa dibuka: transaksinya tidak masuk blok tepat waktu, jaringan macet ({error}). Tidak ada yang dibayar; mencoba miner berikutnya.",
+    longOpenSettling: "     Chain tidak menunjukkan channel. Menunggu sampai masa hidup transaksi buka berakhir (~{sec} detik); lalu hasil pastinya ditampilkan.",
+    longOpenLost: "     Selesai: transaksi buka tidak masuk blok (jaringan macet), jadi tidak ada channel yang terbuka. Tidak ada yang dibayar; mencoba miner berikutnya.",
+    longOpenedLate: "[{n}] Channel terbuka, tetapi konfirmasinya datang terlalu terlambat untuk memulai sesi; bukan salah miner, jaringan lambat. Pembayaran terkunci di channel dan di-refund saat window berakhir (~{min} menit): recover --send atau spend berikutnya melakukannya.",
+    longNeedsTable: "--turns bekerja dengan tabel data; tidak bisa digabung dengan --prompt atau --input-tokens 0.",
+    badTurns: "--turns menerima bilangan bulat dari 2 sampai {max} (diterima: {value}).",
+    badParallel: "--parallel menerima bilangan bulat dari 1 sampai {max} (diterima: {value}).",
+    parallelNeedsTurns: "--parallel hanya bekerja dengan sesi multi-turn: tambahkan juga --turns 12 ke perintah.",
+    badLongWindow: "--long-window tidak menerima nilai: tulis saja --long-window (diterima: {value}).",
+    longWindowNeedsTurns: "--long-window hanya bekerja dengan sesi multi-turn: tambahkan juga --turns 12 ke perintah.",
+    longWindowOn: "Long window aktif: channel sesi boleh tetap terbuka sampai {blocks} blok (sekitar {hours} jam). Turn lebih banyak muat; sesi bisa membayar lebih, tetap maksimal --max-per-session.",
+    planParallel: "Maksimal {n} sesi berjalan berdampingan, masing-masing di miner-nya sendiri. [1], [2]... di awal baris adalah nomor sesi.",
+    parallelFinishing: "Tidak ada sesi baru yang akan dibuka; {n} sesi yang berjalan diselesaikan dan dibayar. Biarkan jendela ini terbuka.",
+    longStoppingMany: "Berhenti: masing-masing dari {n} sesi yang berjalan ditutup begitu turn-nya berakhir (sampai ~10 menit, sampai bisa membayar pekerjaan yang sudah dilakukan). Tekan Ctrl+C lagi untuk keluar seketika (lalu recover me-refund channel).",
+    sdkRecovery: "     Pemulihan SDK: {code} ({outcome})",
+    openUnknown: "     Jaringan tidak memfinalisasi pembukaan channel tepat waktu; channel mungkin tetap terbuka. Alat ini memantaunya dan me-refund-nya saat kedaluwarsa.",
+    minLearned: "     Miner ini meminta minimal {min} FLOP per sesi; alat ini mengingatnya selama 24 jam.",
+    paymentPending: "     Miner membalas, tetapi pembayarannya di chain tidak bisa dikonfirmasi. Memantau channel: bila miner men-settle-nya itu terhitung, kalau tidak di-refund saat kedaluwarsa.",
+    paymentLanded: "     Miner men-settle pembayaran di chain ✓ ({paid} FLOP ke miner). Dihitung selesai.",
+    computeLanded: "     Compute diproses: {gn} G_n, voucher ≈ {voucher} (dari catatan FLOPScan).",
+    cheapestHint: "Tidak ada miner yang cocok di bawah batas per sesi ({cap} FLOP). Yang termurah adalah {host}: {need} FLOP. Untuk mencobanya: --max-per-session {need}",
+    channelSaved: "     Channel dicatat di jurnal: {channel}",
+    channelAdopted: "Jurnal sesi SDK FLOP memiliki channel yang tidak diketahui jurnal alat ini: {channel} ({amount} FLOP). Ditambahkan ke channel tertunda; di-refund seperti yang lain begitu kedaluwarsa.",
+    waitRefund: "     Menunggu refund: blok {block} / {until} (~{min} menit). Biarkan ini terbuka; bila kamu menutupnya, jalankan recover nanti.",
+    waitChain: "     Channel belum ada di chain; memantau selama beberapa menit...",
+    channelClosed: "     Channel ditutup; tidak ada yang tersisa terkunci.",
+    paymentUnclear: "     Channel ditutup, tidak ada yang tersisa terkunci; FLOPScan belum menunjukkan apakah miner dibayar. Bila muncul nanti, alat ini menghitung sesi pada status, claim, atau spend berikutnya.",
+    paymentLandedLater: "Pembayaran sesi sebelumnya muncul di FLOPScan ✓ (channel {channel}, {paid} FLOP ke miner); dihitung selesai.",
+    longReply: "Catatan: --max-tokens {n} meminta balasan yang sangat panjang. SDK menunggu sampai ~4 menit (255 detik) untuk balasan miner; pada miner lambat sesi bisa timeout. 4096 atau kurang lebih aman.",
+    refunded: "     Di-refund: {amount} FLOP (tx {tx})",
+    finalized: "     Pembayaran terfinalisasi: {paid} FLOP ke miner (tx {tx})",
+    refundLater: "     Refund nanti: node kfa.mjs recover --keystore <file> --wait",
+    rpcError: "     Error jaringan: {error} (mencoba lagi)",
+    lowBalance: "Saldo terlalu rendah: {free} FLOP; satu sesi membutuhkan ~{need} FLOP. Untuk faucet: --claim",
+    budgetDone: "Budget tercapai: {spent} / {budget} FLOP.",
+    claiming: "Meminta grant agent ke faucet...",
+    faucetBusy: "     Faucet sibuk (tidak ada yang dibayar); mencoba lagi dengan nomor claim baru dalam {sec} detik ({attempt}/{max})...",
+    faucetRetry: "     Faucet tidak bisa menjawab; mengirim permintaan yang sama lagi dalam {sec} detik ({attempt}/{max})...",
+    faucetBusyFinal: "Faucet sibuk saat ini ({detail}); tidak ada yang dibayar. Jalankan claim lagi dalam beberapa jam, atau tambahkan --retry-minutes 180 ke perintah untuk terus mencoba lebih lama.",
+    faucetBusyFinalPatient: "Tidak ada ruang di faucet sesudah {n} percobaan ({detail}); tidak ada yang dibayar. Coba lagi dalam beberapa jam.",
+    claimingPatient: "Meminta grant agent ke faucet; selama sibuk, mencoba lagi selama {min} menit (Ctrl+C berhenti)...",
+    claimPatientProgress: "     … percobaan {n}: faucet sibuk ({detail}); sekitar {left} menit lagi...",
+    queueFull: "antrean penuh",
+    capacityFull: "kapasitas penuh",
+    faucetFullRetry: "     Faucet mencapai kapasitas dan claim tidak masuk (tidak ada yang dibayar); mengirim permintaan yang sama lagi dalam {sec} detik ({attempt}/{max})...",
+    claimQueuedRetry: "     Claim ada di antrean faucet dan grant belum terkirim; bertanya lagi dengan permintaan yang sama dalam {sec} detik ({attempt}/{max}; tidak pernah dibayar dua kali)...",
+    claimQueuedPatient: "     … percobaan {n}: claim ada di antrean faucet dan grant belum terkirim; bertanya lagi dengan permintaan yang sama (sekitar {left} menit lagi)...",
+    claimTaken: "     Faucet menerima claim ke antreannya; hasilnya ditanyakan dengan receipt dan muncul begitu dibayar atau dibuang (tidak pernah dibayar dua kali)...",
+    claimQueued: "Claim ada di antrean faucet; grant dikirim ke wallet ini saat gilirannya tiba. Jalankan claim lagi dalam beberapa menit: alat ini bertanya dengan permintaan yang sama dan menampilkan hasilnya (tidak pernah dibayar dua kali).",
+    claimUnpaid: "     Faucet tidak bisa mengirim grant, tidak ada yang dibayar ({detail}); bertanya lagi dengan nomor claim baru...",
+    claimDropped: "     Faucet membuang claim yang mengantre tanpa membayarnya; bertanya lagi dengan nomor claim baru...",
+    claimHeld: "     Claim ada di antrean faucet, tetapi jawaban terakhirnya berbeda: {detail}. Grant mungkin tetap tiba; memantau saldo dan bertanya lagi dengan permintaan yang sama dalam {min} menit (sekitar {left} menit lagi)...",
+    claimLastAnswer: "     Jawaban terakhir faucet: {detail}",
+    claimDead: "     Selama {min} menit faucet menjawab status permintaan ini dengan HTTP 502 dan tidak pernah sekalipun mengatakan mengantre atau dibayar. Dalam panduan FLOP, 502 pada endpoint itu berarti \"grant tidak bisa dikirim, tandatangani permintaan baru\". Permintaan lama dibuang, yang baru sedang ditandatangani...",
+    claimUnansweredPatient: "     Bila jawaban ini berlanjut, sesudah {limit} menit alat ini menghitung permintaan sebagai dibuang tanpa dibayar dan menandatangani yang baru sendiri.",
+    claimUnanswered: "Catatan: selama {min} menit faucet menjawab status permintaan ini dengan HTTP 502; permintaan mungkin sudah dibuang tanpa dibayar. Bila ini berlanjut, alat ini membuang permintaan lama dan menandatangani yang baru sendiri (paling awal pada menit {limit}; jalankan claim lagi saja). Untuk melewati penantian, tambahkan --new ke perintah.",
+    claimNewForced: "     Permintaan tersimpan dibuang (--new); yang baru sedang ditandatangani. Bila yang lama dibayar, grant-nya sudah ada di wallet kamu; membuang permintaan tidak mengambilnya kembali.",
+    transferFailedRetry: "     Faucet tidak bisa mengirim grant (tidak ada yang dibayar); mencoba lagi dengan nomor claim baru dalam {sec} detik ({attempt}/{max})...",
+    transferFailed: "Faucet tidak bisa mengirim grant; tidak ada yang dibayar. Jalankan claim lagi dalam beberapa menit.",
+    signingHeld: "Faucet tidak mengirim grant ke siapa pun saat ini; tidak ada yang dibayar. Jalankan claim lagi nanti, atau tambahkan --retry-minutes 180: alat ini terus mencoba sampai faucet membayar lagi.",
+    signingHeldRetry: "     Faucet tidak mengirim grant ke siapa pun saat ini (penahanan sementara; tidak ada yang dibayar); mengirim permintaan yang sama lagi dalam {sec} detik (sekitar {left} menit lagi)...",
+    nonceRaised: "     Faucet meminta nomor claim yang lebih tinggi; mencoba lagi dengan yang baru...",
+    rateLimitedPause: "     Faucet meminta kami melambat (HTTP 429); menunggu {min} menit, lalu mengirim permintaan yang sama lagi...",
+    faucetUnreachableRetry: "     Tidak bisa menjangkau faucet ({detail}); mencoba lagi dalam {sec} detik...",
+    faucetUnknownRetry: "     Jawaban faucet tidak jelas ({detail}); mengirim permintaan yang sama lagi dalam {sec} detik (tidak pernah dibayar dua kali)...",
+    claimUnreachable: "Tidak bisa menjangkau faucet ({detail}); claim tidak terkirim dan tidak ada yang dibayar. Periksa koneksi internet kamu dan jalankan claim lagi.",
+    keepAwake: "     Mac tidak akan tidur sampai ini selesai; biarkan tutupnya terbuka.",
+    keepAwakeLong: "Mac tidak akan tidur sampai sesi multi-turn berakhir; biarkan tutupnya terbuka.",
+    spendNotFinal: "Catatan: {n} pembayaran sesi belum final (masa tantangan masih terbuka). Grant 10 FLOP dari faucet membutuhkan pembayaran yang settle; saat masa berakhir, claim atau spend berikutnya memfinalisasinya sendiri (untuk menunggu sekarang: recover --wait).",
+    needFinalSpend: "Tidak ada grant: faucet melihat kurang dari 0.425 FLOP pembayaran yang settle ke miner independen sejak grant terakhir kamu. Selesaikan sesi dengan spend lebih dulu (recover --wait untuk yang setengah jadi), lalu jalankan claim lagi dalam beberapa menit.",
+    walletCap: "Wallet ini sudah mencapai batas grant faucet 24 jam. Claim berikutnya: {at} (jam komputer kamu).",
+    faucetDailyCap: "Batas harian bersama faucet habis; tidak ada yang dibayar. Jalankan claim lagi sesudah {at} (jam komputer kamu); alat ini mengirim permintaan yang sama.",
+    faucetBlocked: "Cloudflare di depan faucet memblokir koneksi ini ({detail}); claim tidak mencapai faucet. Mencoba lagi tidak membantu: coba sekali beberapa jam lagi; bila berlanjut, FLOP harus memperbaikinya (flop-labs/network #2203).",
+    locale: "id-ID",
+    rpcUnreachable: "Tidak bisa terhubung ke jaringan FLOP ({rpc}): sangat lambat atau tidak menjawab saat ini. Coba lagi dalam beberapa menit.",
+    rpcWait: "     Koneksi ke jaringan FLOP terputus; menunggu kembali (sampai {min} menit)...",
+    connectRetry: "     Tidak bisa terhubung; mencoba lagi dalam {sec} detik (sampai ~{min} menit)...",
+    rpcTryBackup: "     {from} tidak menjawab; mencoba endpoint cadangan: {to}",
+    rpcBackup: "     Terhubung lewat endpoint RPC cadangan: {rpc} (terbukti FLOP Testnet; transaksi ditandatangani di komputer ini, endpoint hanya meneruskannya)",
+    rpcWrongChain: "     {rpc} melayani chain lain; tidak dipakai dalam run ini.",
+    rpcNoise: "     (Koneksi ke jaringan FLOP terputus; alat ini terhubung lagi sendiri)",
+    rpcBusy: "     (Titik koneksi publik FLOP sangat sibuk saat ini; alat ini menunggu sebentar dan bertanya lagi)",
+    strayError: "     (Error tak terduga terjadi di latar belakang; alat ini lanjut: {error})",
+    faucetEmptyRetry: "     Faucet kehabisan dana (operator FLOP mengisinya lagi); mengirim permintaan yang sama lagi dalam {min} menit, tidak pernah dibayar dua kali (sekitar {left} menit lagi)...",
+    faucetEmpty: "Faucet kehabisan dana saat ini; membayar lagi begitu operator FLOP mengisinya (ini bukan batas harian). Permintaan yang sama disimpan. Untuk terus mencoba selama menunggu: claim --retry-minutes 720 (tidak pernah dibayar dua kali).",
+    ipCapWait: "     Koneksi (IP) ini mencapai batas 3 grant per 24 jam; slot pertama bebas sekitar {at}. Menunggu sampai saat itu, lalu mengirim permintaan yang sama...",
+    ipCap: "Koneksi (IP) ini mencapai batas 3 grant per 24 jam (setiap wallet pada koneksi terhitung). Slot pertama bebas sekitar {at}; jalankan claim saat itu, atau tunggu dengan --retry-minutes. Permintaan yang sama disimpan.",
+    ipCapWaitRetry: "     Koneksi (IP) ini mencapai batas 3 grant per 24 jam; mengirim permintaan yang sama lagi dalam {min} menit...",
+    ipCapLater: "Koneksi (IP) ini mencapai batas 3 grant per 24 jam (setiap wallet pada koneksi terhitung). Jalankan claim lagi dalam beberapa jam, atau tunggu dengan --retry-minutes. Permintaan yang sama disimpan.",
+    minerCooledDown: "     {host} tidak mengakui channel; dilewati selama 6 jam.",
+    minerCooledDownSlow: "     {host} mengakui terlambat atau tidak siap; dilewati selama 6 jam.",
+    minerCooledDownUnserved: "     {host} tidak melayani channel yang dibuka untuknya; dilewati selama 6 jam.",
+    minerCooledDownCut: "     {host} memotong turn; dilewati selama 6 jam.",
+    minerCooledDownAway: "     {host} berhenti menjawab; dilewati selama 6 jam.",
+    minerCooledDownDropped: "     {host} mengambil kembali kapasitas channel terbuka; dilewati selama 6 jam.",
+    minerCooledDownSlowTurn: "     {host} sangat lambat; dilewati selama 6 jam agar sesi berikutnya pergi ke miner lain.",
+    minersCooling: "Melewati {n} miner yang meninggalkan channel tanpa diakui dalam 6 jam terakhir, atau berbagi server dengan salah satunya.",
+    promptData: "{question} (+ tabel data ~{tokens} token)",
+    capacityGone: "     {host} penuh sebelum pembukaan (tidak ada kapasitas bebas tersisa di chain); pindah ke miner berikutnya, tidak ada yang dibayar.",
+    errorDetail: "     Detail ({stage}): {detail}",
+    badInputTokens: "--input-tokens maksimal {max} (diberikan: {value}).",
+    reason_overbooked: "kelebihan pesanan (dalam sejam terakhir {detail} channel terbuka tanpa kapasitas)",
+    reason_swamped: "kewalahan ({detail} channel terakhirnya masih terbuka)",
+    reason_stalled: "tampak berhenti bekerja (terakhir dibayar {detail} menit lalu, channel-nya menunggu)",
+    reason_turned_away: "menolak channel terakhir yang dibuka dengan pembayaran sekitar ini ({detail})",
+    reason_fleet_away: "miner operator yang sama menolak channel terakhir yang dibuka dengan pembayaran sekitar ini ({detail})",
+    operatorCooledDown: "     {n} miner lain di server yang sama juga dilewati selama 6 jam.",
+    walletBusy: "Perintah kfa lain sedang berjalan dengan wallet ini ({command}, PID {pid}). Bila keduanya menulis jurnal sekaligus, catatan bisa hilang; jalankan ini lagi begitu berakhir (atau tekan Ctrl+C di jendela itu lebih dulu).",
+    walletBusyStatus: "Catatan: perintah lain sedang berjalan dengan wallet ini saat ini ({command}, PID {pid}); ini hanya membaca.",
+    claimLanded: "Grant mencapai wallet ini: +{amount} FLOP (claim mengantre; terlihat di saldo tanpa menunggu jawaban faucet).",
+    claimAlreadyPaid: "Grant permintaan ini tiba lebih awal (saldo tidak berubah); mengirim permintaan baru untuk belanja terakhir...",
+    rpcLost: "Tidak ada koneksi ke jaringan FLOP untuk waktu yang lama ({rpc}). Jalankan perintah lagi begitu kembali; untuk channel setengah jadi jalankan recover --wait lebih dulu.",
+    badFeeCeiling: "--max-fee-multiplier membutuhkan angka dari 1 sampai {max}, misalnya 100 (diberikan: \"{value}\").",
+    feeCapHint: "Untuk tetap belanja, tambahkan --max-fee-multiplier {max} ke perintah; fee sekarang ~{session} FLOP per sesi (di luar pembayaran).",
+    feeCapHintPlain: "Untuk tetap belanja, tambahkan --max-fee-multiplier {max} ke perintah (fee tinggi; di luar pembayaran).",
+    faucetLimitedFor: "Faucet membatasi koneksi ini sebentar (HTTP 429, terlalu banyak permintaan). Jalankan claim sekali dalam {min} menit; alat ini mengirim permintaan yang sama.",
+    faucetLimited: "Faucet membatasi koneksi ini sebentar (HTTP 429, terlalu banyak permintaan). Tunggu 15–30 menit, lalu jalankan claim sekali; alat ini mengirim permintaan yang sama.",
+    claimOk: "Faucet menerima: {amount} FLOP (tx {tx})",
+    claimFail: "Faucet menolak: {error}",
+    claimUnknown: "Hasil faucet tidak diketahui ({detail}). Permintaan yang sama (nonce {nonce}) dikirim lagi pada claim berikutnya; jalankan claim lagi dalam beberapa jam.",
+    tooManyFails: "{n} sesi gagal berturut-turut; jaringan atau miner mungkin sangat sibuk saat ini. Berhenti agar fee tidak terbuang; coba lagi dalam 30–60 menit.",
+    tooManyFree: "{n} channel berturut-turut tidak bisa dibuka; tidak ada yang memakan pembayaran atau fee. Blok penuh dan tip kamu terlalu rendah untuk masuk: tambahkan --tip {more} ke perintah dan coba lagi.",
+    tooManyFreeTipped: "{n} channel berturut-turut tidak bisa dibuka; tidak ada yang memakan pembayaran atau fee. Jaringan sangat sibuk saat ini; tip kamu cukup, dan yang lebih tinggi tidak memajukan pembukaan. Coba lagi dalam 30–60 menit; bila terus terjadi, tambahkan --rpc {rpc} ke perintah untuk memakai endpoint lain.",
+    tooManyUnsent: "{n} channel berturut-turut tidak bisa dibuka; tidak ada yang terkirim ke jaringan, jadi tidak ada pembayaran atau fee yang keluar dari wallet. Node yang terhubung atau miner mungkin masalahnya: coba lagi dalam beberapa menit; bila terus terjadi, tambahkan --rpc {rpc} di akhir perintah untuk memakai endpoint lain.",
+    congested: "Jaringan sangat sibuk saat ini: hanya {pct}% channel yang dibuka ke miner dalam 2 jam terakhir yang dibayar ({paid} dibayar, {bad} gagal; FLOPScan). Pada saat seperti itu sebagian besar sesi berakhir refund dan fee jaringan hilang; kami sarankan mencoba lagi dalam 30–60 menit.",
+    congestedAsk: "Tetap lanjut? (y/n)",
+    congestedYes: "Dengan --yes tidak mulai selama jaringan sesibuk ini (untuk tetap mencoba, tambahkan --ignore-busy).",
+    summary: "Ringkasan: {ok} sesi selesai, {fail} gagal. Terbelanja: {spent} FLOP. Fee jaringan: ~{fees} FLOP. Saldo: {before} → {after} FLOP.",
+    summaryLocked: "{amount} FLOP terkunci di {n} channel yang belum selesai: bisa di-refund begitu window berakhir (recover --send atau spend berikutnya; selama fee refund di atas jumlahnya, menunggu fee turun).",
+    summaryReturned: "Sementara itu {amount} FLOP kembali dari channel sebelumnya (di saldo, tidak dihitung dalam fee).",
+    summaryUnasked: "Sementara itu ~{amount} FLOP tiba di wallet (kemungkinan besar grant faucet yang masih mengantre; tidak dihitung dalam fee).",
+    summaryCompute: "Compute diproses: {gn} G_n, voucher ≈ {voucher}. Voucher mengikuti compute yang diproses, bukan jumlah yang dibayar (sejak upgrade jaringan 16 Desember); grant faucet adalah dua kali pembayaran.",
+    recoverNone: "Tidak ada channel tertunda.",
+    recoverRow: "{channel} ({status}): {action}",
+    recoverDryRun: "     Siap dikirim. Untuk mengirim: --send",
+    interrupted: "Berhenti. Channel terbuka apa pun dicatat di jurnal: node kfa.mjs recover --keystore <file> --wait",
+    journal: "Jurnal: {settled} sesi selesai (total {spent} FLOP), {open} channel tertunda.",
+    pendingRow: "  {channel} · {status} · {host} · {at}",
+    faucetPending: "Faucet: ada permintaan dengan hasil tidak diketahui (nonce {nonce}); claim mengulanginya.",
+    needKeystore: "--keystore wajib: file flop-wallet-*.json dari DID Studio.",
+    errorPrefix: "error: ",
+    runtimeIncompatible: "FLOP meng-upgrade jaringan dan versi alat ini ({version}) tidak bisa bekerja dengannya. Perbarui alatnya (langkah 9 panduan): https://github.com/kriptolia/flop-agent/blob/main/GUIDE.md#9-updating",
+    updateAvailable: "Versi baru keluar: {latest} (kamu punya {current}). Untuk memperbarui, lihat langkah 9 panduan: https://github.com/kriptolia/flop-agent/blob/main/GUIDE.md#9-updating",
+    feeNow: "Fee jaringan saat ini: ~{open} FLOP untuk membuka channel (tiap sesi), ~{refund} FLOP lagi untuk refund bila sesi gagal (di luar pembayaran).",
+    feeHigh: "Fee jaringan sangat tinggi saat ini: fee satu sesi melebihi seperempat pembayarannya. Lebih baik belanja begitu fee turun.",
+    feeHighYes: "Dengan --yes, tidak ada belanja yang dimulai selama fee setinggi ini. Untuk tetap belanja, tambahkan --ignore-fees ke perintah.",
+    feeRose: "Fee jaringan naik (~{session} FLOP per sesi); belanja berhenti. Jalankan lagi begitu fee turun (atau tambahkan --ignore-fees).",
+    feeCap: "Multiplier fee jaringan saat ini {now}; SDK FLOP tidak membuka sesi baru di atas {max}. Tidak ada sesi yang dibuka dan tidak ada yang dibayar. Jalankan lagi begitu fee turun.",
+    badOption: "Opsi tidak dikenal: {names}. Periksa ejaannya; nama opsi diawali dua tanda hubung (misalnya --max-per-session 3). Semua opsi: node kfa.mjs --help",
+    badExtra: "Perintah memiliki kata yang tidak dipahami alat ini: {words}. Setiap nama opsi diawali dua tanda hubung dan menerima satu nilai (misalnya --budget 5); letakkan teks --prompt dalam tanda kutip.",
+    badAmount: "Tulis jumlah FLOP untuk {name}, misalnya 3 atau 0.9 (diterima \"{value}\").",
+    badTip: "--tip menerima jumlah FLOP dari 0 sampai {max}, misalnya 0.3 (diterima \"{value}\").",
+    tipNote: "Tip: {tip} FLOP ditambahkan ke pembukaan channel (di luar fee jaringan). Selama blok penuh transaksi tanpa tip tidak masuk; tip di atas ~{enough} FLOP tidak memajukannya. Untuk mengubahnya tambahkan misalnya --tip 0.2 ke perintah, untuk mematikannya --tip 0.",
+    tipOff: "Tip mati (--tip 0): selama blok penuh, transaksi mungkin tidak masuk blok.",
+    badInt: "Tulis bilangan bulat positif untuk {name}, misalnya 5 (diterima \"{value}\").",
+    passwordPrompt: "Password wallet (DID) (tersembunyi): ",
+    badPassword: "Tidak bisa membuka wallet: password salah atau file rusak.",
+    walletMissing: "File wallet tidak ditemukan: {path}. Ganti flop-wallet-XXXX.json dalam perintah dengan nama file kamu sendiri. Termudah: seret file ke jendela terminal; itu menulis path lengkapnya untukmu.",
+    walletNotKeystore: "Ini bukan file wallet FLOP: {path}. Pakai file flop-wallet-….json dari \"Download wallet file\" pada langkah 2 DID Studio (bukan cadangan technocore-identity-….json).",
+    action_wait: "menunggu (blok {until})",
+    action_wait_chain: "belum ada di chain, menunggu",
+    action_timeout: "bisa di-refund (timeout)",
+    action_expireForceOpen: "bisa di-refund (expireForceOpen)",
+    action_finalize: "pembayaran bisa difinalisasi (finalize)",
+    action_done: "ditutup",
+    action_unknown: "keadaan tidak diketahui, periksa manual",
+    action_uneconomic: "fee refund terlalu tinggi untuk isi channel; dikirim begitu fee turun",
+    refundUneconomic: "     Fee refund sekarang (~{fee} FLOP) terlalu tinggi untuk isi channel ({amount} FLOP); tidak ada refund yang terkirim. Uang menunggu di channel; recover --send mengambilnya kembali begitu fee turun.",
+    refundUnconfirmed: "     Refund terkirim, tetapi jaringan terlambat memfinalisasi blok dan hasilnya tidak terlihat (channel {channel}); perintah berikutnya melihat lagi.",
+    refundsUneconomic: "     {n} channel sebelumnya memegang total {amount} FLOP: fee refund sekarang (~{fee} FLOP) terlalu tinggi untuk isi masing-masing, jadi tidak ada refund yang terkirim. Uang tetap di channel; recover --send mengambilnya kembali begitu fee turun.",
+    state_Open: "terbuka",
+    state_PendingAck: "menunggu pengakuan miner",
+    state_Settling: "pembayaran settle",
+    state_Closed: "ditutup",
+    state_none: "tidak ada di chain",
+    state_unknown: "menyiapkan",
+    reason_inactive: "tidak aktif",
+    reason_blacklisted: "daftar hitam",
+    reason_no_calibration: "tidak ada kalibrasi",
+    reason_unavailable: "tidak tersedia",
+    reason_no_flopscan: "tidak ada data FLOPScan",
+    reason_mostly_refunded: "sesi dibayar/gagal dalam 2 jam terakhir {detail}",
+    reason_no_proof: "tidak ada proof",
+    reason_timeout: "tidak ada jawaban (timeout)",
+    reason_unreachable: "tidak terjangkau",
+    reason_proof_http: "endpoint menjawab HTTP {detail}",
+    reason_proof_too_large: "jawaban endpoint terlalu besar",
+    reason_bad_proof: "jawaban endpoint tidak terbaca",
+    reason_wrong_network: "jaringan lain",
+    reason_endpoint_of_another_account: "endpoint milik akun lain",
+    reason_not_ready: "tidak siap",
+    reason_no_model: "tidak melaporkan model",
+    reason_other_model: "melayani model lain ({detail})",
+    reason_no_cap: "tidak ada kapasitas",
+    reason_fully_reserved: "kapasitas terpesan penuh",
+    reason_too_many_reservations: "terlalu banyak reservasi terbuka",
+    reason_no_capacity: "kapasitas tidak cukup",
+    reason_escrow_above_cap: "membutuhkan minimal {detail} FLOP (di atas batas per sesi)",
+    reason_slow_rate: "laju channel lambat: bahkan dua turn tidak muat dalam sesi terpanjang",
+    reason_no_rate: "tidak ada laju kapasitas untuk dibaca",
+    reason_no_identity: "proof-nya tidak memiliki identitas model atau kunci sesi",
+    reason_over_budget: "di atas sisa budget ({detail} FLOP)",
+    reason_low_balance: "saldo terlalu rendah ({detail} FLOP)",
+    reason_no_recent_paid: "tidak ada sesi berbayar dalam 2 jam terakhir",
+  },
   tr: {
     usage: `Kriptolia FLOP Agent {version}: FLOP Testnet'te kendi cüzdanınla doğrulanmış inference satın alır.
 Kullanım: node kfa.mjs <komut> [seçenekler]
@@ -1472,7 +1861,7 @@ The password prompt hides what you type (or use the FLOP_KEY_PASSWORD environmen
 };
 
 export function makeT(lang) {
-  const table = MESSAGES[lang] ?? MESSAGES.tr;
+  const table = MESSAGES[lang] ?? MESSAGES.id;
   return (key, vars = {}) => String(table[key] ?? MESSAGES.en[key] ?? key)
     .replace(/\{(\w+)\}/g, (_, k) => (vars[k] === undefined ? `{${k}}` : String(vars[k])));
 }

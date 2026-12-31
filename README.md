@@ -1,5 +1,33 @@
 # Kriptolia FLOP Agent (kfa)
 
+## Bahasa Indonesia
+
+Alat baris perintah kecil yang membeli inference terverifikasi di FLOP Testnet dari wallet kamu sendiri. Output dan prompt tugasnya bahasa Indonesia secara default; pakai `--lang en` untuk bahasa Inggris atau `--lang tr` untuk bahasa Turki.
+
+### Instalasi
+
+Butuh Node.js 20 atau lebih baru dan file wallet dari DID Studio (`flop-wallet-*.json`).
+
+```
+git clone https://github.com/raftrky0856-ship-it/flop-agent
+cd flop-agent
+npm install
+```
+
+Catatan: jaringan FLOP Testnet sekarang berjalan pada runtime spec 1014062, sedangkan `@flop-labs/sdk` 0.19.1 baru mengakui spec sampai 1014058. `npm install` menjalankan `scripts/patch-sdk-runtime.mjs` lewat postinstall untuk mengizinkan spec 1014062 pada salinan SDK yang terpasang, supaya alat ini bisa terhubung lagi. Patch itu tidak diperlukan lagi begitu SDK merilis versi yang mengakui spec tersebut.
+
+### Penggunaan
+
+```
+node kfa.mjs miners
+node kfa.mjs status  --keystore ~/Downloads/flop-wallet-XXXX.json
+node kfa.mjs claim   --keystore ~/Downloads/flop-wallet-XXXX.json
+node kfa.mjs spend   --keystore ~/Downloads/flop-wallet-XXXX.json --turns 12 --max-per-session 2 --budget 8 --sessions 6 --parallel 3 --max-fee-multiplier 100 --yes
+node kfa.mjs recover --keystore ~/Downloads/flop-wallet-XXXX.json --wait
+```
+
+Contoh `spend` di atas membuka sesi multi-turn 12 turn, maksimal 2 FLOP per sesi, budget total 8 FLOP, maksimal 6 sesi, 3 sesi berdampingan, dengan batas multiplier fee 100. Fee transaksi di luar budget. Semua opsi: `node kfa.mjs --help`.
+
 **📘 Adım adım rehber: [Ücretsiz FLOP Testnet Kasma – Agent Full Rehber](REHBER.md) (Türkçe) · [Free FLOP Testnet Farming – Full Agent Guide](GUIDE.md) (English)**
 
 [Türkçe](#türkçe) · [English](#english)

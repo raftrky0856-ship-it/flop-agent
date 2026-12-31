@@ -24,7 +24,7 @@ import {
 } from "./lib.mjs";
 import { taskAt, taskOffset, taskSummary, followUpsFor, warmUpFor, estimateTokens } from "./tasks.mjs";
 
-export const VERSION = "0.1.30";
+export const VERSION = "0.1.31";
 const RPC_DEFAULT = "wss://testnet.flop.network";
 // Community WebSocket endpoints, tried in this order only when the official one does not connect and no --rpc was
 // given (the official one dropped about a third of its connections from 20 December). The SDK refuses any chain but
@@ -3445,8 +3445,8 @@ async function runLongSession(client, journal, entry, chosen, ctx) {
         pairs.length = 0;
         asked = 0;
       }
-      const question = table === null ? promptFor(model, `${task.build(lang, tableTokens, taskSeed)}\n\n${LONG_FIRST_BRIEF[lang] ?? LONG_FIRST_BRIEF.tr}`)
-        : promptFor(model, `${follow[asked % follow.length]} ${LONG_BRIEF[lang] ?? LONG_BRIEF.tr}`);
+      const question = table === null ? promptFor(model, `${task.build(lang, tableTokens, taskSeed)}\n\n${LONG_FIRST_BRIEF[lang] ?? LONG_FIRST_BRIEF.id}`)
+        : promptFor(model, `${follow[asked % follow.length]} ${LONG_BRIEF[lang] ?? LONG_BRIEF.id}`);
       if (table === null) perByte = Math.min(1.5, Math.max(0.2, estimateTokens(question) / Buffer.byteLength(question)));
       const messages = table === null ? [{ role: "user", content: question }]
         : turnMessages({ table, pairs, question, budgetTokens: plan.context - s.maxTokens - LONG_CONTEXT_MARGIN, tokensOf }).messages;
@@ -3516,7 +3516,7 @@ async function runLongSession(client, journal, entry, chosen, ctx) {
       }
       const answer = historyText(turn.text);
       if (table === null) {
-        table = { question, answer: answer || (LONG_NO_ANSWER[lang] ?? LONG_NO_ANSWER.tr) };
+        table = { question, answer: answer || (LONG_NO_ANSWER[lang] ?? LONG_NO_ANSWER.id) };
         entry.tasks = [...(entry.tasks ?? []), task.id];
         ctx.tasks.sent(ctx.held);
         ctx.held = null;
@@ -3676,7 +3676,7 @@ async function runLongSession(client, journal, entry, chosen, ctx) {
 async function cmdSpend(opts, t, lang) {
   const s = settings(opts, t);
   useSettings(s);
-  const prompts = typeof opts.prompt === "string" ? [opts.prompt] : PROMPTS[lang] ?? PROMPTS.tr;
+  const prompts = typeof opts.prompt === "string" ? [opts.prompt] : PROMPTS[lang] ?? PROMPTS.id;
   // Without --prompt every session sends a task with a long data table (most of the compute; --input-tokens 0 leaves it out).
   const useTable = typeof opts.prompt !== "string" && s.inputTokens > 0;
   const long = s.turns >= 2;
@@ -4485,7 +4485,7 @@ export async function main(argv) {
   // The public RPC can be slow to answer; the SDK's own connect timeout is 10 s.
   if (process.env.FLOP_RPC_TIMEOUT_MS === undefined) process.env.FLOP_RPC_TIMEOUT_MS = "60000";
   const { command, opts, rest } = parseArgs(argv);
-  const lang = opts.lang === "en" ? "en" : "tr";
+  const lang = ["id", "tr", "en"].includes(opts.lang) ? opts.lang : "id";
   const t = makeT(lang);
   const restoreConsole = quietRpcNoise(t);
   const dropGuard = outliveStrayErrors(t);
