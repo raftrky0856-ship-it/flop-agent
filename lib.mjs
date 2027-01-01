@@ -772,15 +772,17 @@ export function bigOrderGate({ targetGn, escrow, openFee = 0n, refundFee = 0n, a
 }
 
 /**
- * Offer boleh dipakai untuk order besar: batas ronde minimal 15, deposit yang diminta dalam
- * 0,5-1 FLOP, dan sisa masa berlaku minimal 45 blok dari blok finalized terakhir. Urutan offer
- * tidak diubah di sini: offer index-0 dari mailbox adalah yang di-lease server untuk kita.
+ * Offer boleh dipakai untuk order besar: batas ronde minimal 15, deposit yang diminta miner
+ * (minEscrow) tidak melebihi batas per sesi `cap`, dan sisa masa berlaku minimal 45 blok dari
+ * blok finalized terakhir. Channel hanya dibuka di atas offer bertanda tangan miner ini, dengan
+ * deposit sebesar yang miner minta, supaya miner tidak menolak deposit yang tidak membayar
+ * pertanyaannya. Urutan offer tidak diubah: index-0 mailbox adalah yang di-lease untuk kita.
  */
-export function bigOrderOfferOk(signed, finalizedBlock) {
+export function bigOrderOfferOk(signed, finalizedBlock, cap = BIG_ORDER.maxEscrow) {
   const o = signed?.offer ?? signed;
   if (!o || typeof o !== "object") return false;
   if (Number(o.maxTurns) < BIG_ORDER.maxTurns) return false;
-  if (BigInt(o.minEscrow ?? 0n) < BIG_ORDER.minEscrow || BigInt(o.minEscrow ?? 0n) > BIG_ORDER.maxEscrow) return false;
+  if (BigInt(o.minEscrow ?? 0n) > BigInt(cap)) return false;
   if (finalizedBlock !== null && finalizedBlock !== undefined && BigInt(o.expiry ?? 0n) - BigInt(finalizedBlock) < BIG_ORDER.offerMinBlocksLeft) return false;
   return true;
 }

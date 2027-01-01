@@ -24,7 +24,7 @@ import {
 } from "./lib.mjs";
 import { taskAt, taskOffset, taskSummary, followUpsFor, warmUpFor, estimateTokens } from "./tasks.mjs";
 
-export const VERSION = "0.1.35";
+export const VERSION = "0.1.36";
 const RPC_DEFAULT = "wss://testnet.flop.network";
 // Community WebSocket endpoints, tried in this order only when the official one does not connect and no --rpc was
 // given (the official one dropped about a third of its connections from 20 December). The SDK refuses any chain but
@@ -3283,9 +3283,14 @@ async function runLongSession(client, journal, entry, chosen, ctx) {
         const list = await original.apply(rt, args);
         if (!Array.isArray(list) || list.length === 0) return list;
         const block = await rt.finalizedBlock().catch(() => null);
-        return list.filter((signed) => bigOrderOfferOk(signed, block));
+        return list.filter((signed) => bigOrderOfferOk(signed, block, plan.cap));
       };
     }
+    // Hanya offer bertanda tangan miner: tanpa offer yang cocok SDK tidak boleh jatuh ke bare
+    // open, karena miner menolak channel tanpa offer-nya bila deposit tidak membayar semua
+    // pertanyaan menurut harganya (deposit terkunci sampai window berakhir). Menghapus
+    // konstanta bare-open membuat SDK berhenti sebelum tanda tangan bila tidak ada offer.
+    delete rt.unconsented;
     const connect = rt.connect;
     rt.connect = (channelId, key, ...rest) => {
       Object.assign(auth, { channelId, key });

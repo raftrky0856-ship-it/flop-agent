@@ -1005,6 +1005,8 @@ test("formula order besar: offer harus 15 ronde, deposit 0,5-1, sisa berlaku 45 
   assert.equal(bigOrderOfferOk(offer, 960n), false, "sisa masa berlaku di bawah 45 blok");
   assert.equal(bigOrderOfferOk({ offer: { ...offer.offer, maxTurns: 12 } }, 900n), false);
   assert.equal(bigOrderOfferOk({ offer: { ...offer.offer, minEscrow: parseFlop("6") } }, 900n), false);
+  assert.equal(bigOrderOfferOk({ offer: { ...offer.offer, minEscrow: parseFlop("3.7") } }, 900n, parseFlop("5")), true, "deposit miner di bawah batas per sesi diterima");
+  assert.equal(bigOrderOfferOk({ offer: { ...offer.offer, minEscrow: parseFlop("6") } }, 900n, parseFlop("5")), false, "deposit miner di atas batas per sesi ditolak");
 });
 
 test("daftar hitam operator dan keputusan miner sibuk", () => {
