@@ -127,6 +127,7 @@ Untuk runner 24 jam di VPS (systemd), repo ini menyertakan watcher yang memicu k
 
 ## Catatan versi
 
+- **0.1.37** — Gabungan offer dan bare open: offer miner selalu didahulukan, bare open hanya ke miner berriwayat bersih (tidak cooldown, channel terakhir terbayar). Miner yang pernah menolak deposit hanya boleh dibuka di atas offer-nya sendiri.
 - **0.1.36** — Channel hanya dibuka di atas offer bertanda tangan miner dengan deposit sebesar yang miner minta (tidak melebihi batas per sesi). Bare open dimatikan: miner yang tidak memberi offer cocok dilewati sebelum ada deposit terkunci, jadi penolakan "deposit tidak membayar pertanyaan" tidak terulang.
 - **0.1.35** — Penolakan miner "deposit tidak membayar N pertanyaan" (fleet blindsquirrel) sekarang membuat seluruh fleet operator itu dilewati 6 jam, bukan hanya miner yang menolak, supaya deposit tidak terkunci berulang di channel yang ditolak.
 - **0.1.34** — SDK `@flop-labs/sdk` diperbarui 0.19.1 menjadi 0.20.0. SDK 0.20.0 sudah mendukung runtime spec 1014062 secara bawaan, jadi patch postinstall sekarang tidak mengubah apa pun pada SDK ini dan hanya berjaga untuk spec berikutnya.

@@ -2135,3 +2135,15 @@ export function summarizeSkipped(skipped) {
   }
   return [...counts].sort((a, b) => b[1] - a[1] || GROUP_ORDER.indexOf(a[0]) - GROUP_ORDER.indexOf(b[0]));
 }
+
+/**
+ * Bare open (tanpa offer miner) hanya boleh ke miner berriwayat bersih: tidak sedang cooldown
+ * (termasuk cooldown fleet karena menolak deposit), dan channel terakhirnya tidak ada yang
+ * ditolak/ditinggalkan. Miner lain hanya boleh dibuka di atas offer bertanda tangannya sendiri.
+ * `ends` adalah riwayat channel miner itu, terbaru dulu: { end: "paid"|"dropped"|... }.
+ */
+export function bareOpenAllowed({ cooling = false, ends = [] } = {}) {
+  if (cooling) return false;
+  const recent = ends.slice(0, 3);
+  return recent.every((x) => x.end === "paid");
+}

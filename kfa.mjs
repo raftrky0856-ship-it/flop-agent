@@ -19,12 +19,12 @@ import {
   TESTNET_GENESIS, PROMPTS, parseFlop, formatFlop, maxBig, minBig, parseArgs, positiveInt, extractMinerPairs,
   summarizeFlopscan, flopscanGate, rankCandidates, sizeEscrow, recoveryAction, promptFor, cleanReply, makeT, reasonText, summarizeSkipped,
   parseMinimumEscrow, unknownOptions, nextClaimNonce, nonceFloorFrom, claimFetch, receiptAnswerCount, deadReceiptMinutes, newerVersion, multiplierText,
-  LONG_BRIEF, LONG_FIRST_BRIEF, LONG_NO_ANSWER, planLongSession, BIG_ORDER, bigOrderOfferOk, planBigOrder, attentionPerMillion, turnGnEstimate, turnMessages, historyText, identityFromWire, valueTier, longSessionOutlook, servedAgents, spreadLeaders, endsLikeOurs, turnedAway, typicalGn, expectedGn, depositRefused,
+  LONG_BRIEF, LONG_FIRST_BRIEF, LONG_NO_ANSWER, planLongSession, BIG_ORDER, bigOrderOfferOk, planBigOrder, attentionPerMillion, turnGnEstimate, turnMessages, historyText, identityFromWire, valueTier, longSessionOutlook, servedAgents, spreadLeaders, endsLikeOurs, turnedAway, typicalGn, expectedGn, depositRefused, bareOpenAllowed,
   minerAddressesIn, busyDirectoryRow, modelGnPerToken,
 } from "./lib.mjs";
 import { taskAt, taskOffset, taskSummary, followUpsFor, warmUpFor, estimateTokens } from "./tasks.mjs";
 
-export const VERSION = "0.1.36";
+export const VERSION = "0.1.37";
 const RPC_DEFAULT = "wss://testnet.flop.network";
 // Community WebSocket endpoints, tried in this order only when the official one does not connect and no --rpc was
 // given (the official one dropped about a third of its connections from 20 December). The SDK refuses any chain but
@@ -3286,11 +3286,14 @@ async function runLongSession(client, journal, entry, chosen, ctx) {
         return list.filter((signed) => bigOrderOfferOk(signed, block, plan.cap));
       };
     }
-    // Hanya offer bertanda tangan miner: tanpa offer yang cocok SDK tidak boleh jatuh ke bare
-    // open, karena miner menolak channel tanpa offer-nya bila deposit tidak membayar semua
-    // pertanyaan menurut harganya (deposit terkunci sampai window berakhir). Menghapus
-    // konstanta bare-open membuat SDK berhenti sebelum tanda tangan bila tidak ada offer.
-    delete rt.unconsented;
+    // Offer bertanda tangan miner selalu didahulukan SDK, deposit sebesar yang miner minta.
+    // Bare open (tanpa offer) hanya untuk miner berriwayat bersih: tidak cooldown dan channel
+    // terakhirnya terbayar. Miner yang pernah menolak deposit, seperti fleet blindsquirrel,
+    // hanya boleh dibuka di atas offer-nya sendiri; menghapus konstanta bare-open membuat SDK
+    // berhenti sebelum tanda tangan bila tidak ada offer cocok untuk miner seperti itu.
+    const cooling = loadCooldowns();
+    const isCooling = cooling.has(chosen.address) || cooling.has(serverOf(chosen.endpoint)) || cooling.has(fleetOf(chosen.endpoint));
+    if (bareOpenAllowed({ cooling: isCooling, ends: chosen.flopscan?.ends ?? [] }) === false) delete rt.unconsented;
     const connect = rt.connect;
     rt.connect = (channelId, key, ...rest) => {
       Object.assign(auth, { channelId, key });
