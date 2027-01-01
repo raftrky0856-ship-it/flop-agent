@@ -19,12 +19,12 @@ import {
   TESTNET_GENESIS, PROMPTS, parseFlop, formatFlop, maxBig, minBig, parseArgs, positiveInt, extractMinerPairs,
   summarizeFlopscan, flopscanGate, rankCandidates, sizeEscrow, recoveryAction, promptFor, cleanReply, makeT, reasonText, summarizeSkipped,
   parseMinimumEscrow, unknownOptions, nextClaimNonce, nonceFloorFrom, claimFetch, receiptAnswerCount, deadReceiptMinutes, newerVersion, multiplierText,
-  LONG_BRIEF, LONG_FIRST_BRIEF, LONG_NO_ANSWER, planLongSession, BIG_ORDER, bigOrderOfferOk, planBigOrder, attentionPerMillion, turnGnEstimate, turnMessages, historyText, identityFromWire, valueTier, longSessionOutlook, servedAgents, spreadLeaders, endsLikeOurs, turnedAway, typicalGn, expectedGn,
+  LONG_BRIEF, LONG_FIRST_BRIEF, LONG_NO_ANSWER, planLongSession, BIG_ORDER, bigOrderOfferOk, planBigOrder, attentionPerMillion, turnGnEstimate, turnMessages, historyText, identityFromWire, valueTier, longSessionOutlook, servedAgents, spreadLeaders, endsLikeOurs, turnedAway, typicalGn, expectedGn, depositRefused,
   minerAddressesIn, busyDirectoryRow, modelGnPerToken,
 } from "./lib.mjs";
 import { taskAt, taskOffset, taskSummary, followUpsFor, warmUpFor, estimateTokens } from "./tasks.mjs";
 
-export const VERSION = "0.1.34";
+export const VERSION = "0.1.35";
 const RPC_DEFAULT = "wss://testnet.flop.network";
 // Community WebSocket endpoints, tried in this order only when the official one does not connect and no --rpc was
 // given (the official one dropped about a third of its connections from 20 December). The SDK refuses any chain but
@@ -1114,6 +1114,8 @@ function rememberCooldown(address, endpoint) {
   live.set(address, deps.now() + MINER_COOLDOWN_MS);
   const server = endpoint ? serverOf(endpoint) : null;
   if (server !== null) live.set(server, deps.now() + MINER_COOLDOWN_MS);
+  const fleet = endpoint ? fleetOf(endpoint) : null;
+  if (fleet !== null) live.set(fleet, deps.now() + MINER_COOLDOWN_MS);
   mkdirSync(stateDir(), { recursive: true, mode: 0o700 });
   writeFileSync(`${cooldownFile()}.tmp`, JSON.stringify(Object.fromEntries(live), null, 2), { mode: 0o600 });
   renameSync(`${cooldownFile()}.tmp`, cooldownFile());
@@ -3813,7 +3815,7 @@ async function spendWith(opts, t, lang, s, prompts, useTable, long, stop) {
     const cooldown = new Set();
     // Miners that left a force-open unacknowledged in an earlier run sit out their time (MINER_COOLDOWN_MS).
     const cooling = loadCooldowns();
-    const isCooling = (c) => cooling.has(c.address) || cooling.has(serverOf(c.endpoint));
+    const isCooling = (c) => cooling.has(c.address) || cooling.has(serverOf(c.endpoint)) || cooling.has(fleetOf(c.endpoint));
     const coolingHere = candidates.filter(isCooling).length;
     if (coolingHere > 0) log(t("minersCooling", { n: coolingHere }));
     for (const c of candidates) if (isCooling(c)) cooldown.add(c.address);
@@ -4017,6 +4019,10 @@ async function spendWith(opts, t, lang, s, prompts, useTable, long, stop) {
         // Not the miner's doing: it sits out only the rest of this run.
       } else if (r.turns === 0 && belowMinimum === false) {
         rememberCooldown(chosen.address, chosen.endpoint);
+        if (depositRefused(detail)) {
+          const fleet = fleetOf(chosen.endpoint);
+          if (fleet !== null) for (const x of candidates) if (fleetOf(x.endpoint) === fleet) rememberCooldown(x.address, x.endpoint);
+        }
         say(t("minerCooledDownUnserved", { host: hostOf(chosen.endpoint) }));
         coolServer(chosen, say);
       } else if (r.turns > 0) {

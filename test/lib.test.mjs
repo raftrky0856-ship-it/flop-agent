@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   parseFlop, formatFlop, parseArgs, positiveInt, extractMinerPairs, summarizeFlopscan, flopscanGate, exclusionReason, scoreMiner,
-  rankCandidates, sizeEscrow, recoveryAction, promptFor, cleanReply, tidyReply, LONG_BRIEF, LONG_FIRST_BRIEF, makeT, reasonText, parseMinimumEscrow, unknownOptions, UNIT, summarizeSkipped, nextClaimNonce, nonceFloorFrom, claimFetch, receiptAnswerCount, deadReceiptMinutes, newerVersion, multiplierText, dataPrompt, DATA_QUESTION,
+  rankCandidates, sizeEscrow, recoveryAction, promptFor, cleanReply, tidyReply, LONG_BRIEF, LONG_FIRST_BRIEF, makeT, reasonText, parseMinimumEscrow, depositRefused, unknownOptions, UNIT, summarizeSkipped, nextClaimNonce, nonceFloorFrom, claimFetch, receiptAnswerCount, deadReceiptMinutes, newerVersion, multiplierText, dataPrompt, DATA_QUESTION,
   planLongSession, turnGnEstimate, attentionPerMillion, turnMessages, historyText, identityFromWire, FOLLOW_UPS, valueTier, longSessionOutlook, servedAgents, typicalGn, expectedGn, endsLikeOurs, turnedAway, spreadLeaders, seeded,
   minerAddressesIn, busyDirectoryRow, modelGnPerToken, BIG_ORDER, planBigOrder, bigOrderGate, bigOrderOfferOk, operatorBlacklisted, busyRetryDecision,
 } from "../lib.mjs";
@@ -1017,4 +1017,10 @@ test("daftar hitam operator dan keputusan miner sibuk", () => {
   assert.equal(busyRetryDecision({ busyBeforeStart: true, sentAlready: false, waitedMs: 60000 }), "wait_and_retry");
   assert.equal(busyRetryDecision({ busyBeforeStart: true, sentAlready: false, waitedMs: 11 * 60e3 }), "give_up");
   assert.equal(busyRetryDecision({ busyBeforeStart: false, sentAlready: true, waitedMs: 0 }), "close_on_finished_turns");
+});
+
+test("depositRefused: blindsquirrel refusal without a named amount (1 January)", () => {
+  assert.equal(depositRefused('channel refused: its deposit of 3.70 FLOP does not pay for its 15 questions'), true);
+  assert.equal(depositRefused('its deposit of 1.81 FLOP does not pay for its 15 questions'), true);
+  assert.equal(depositRefused('miner acknowledgement timed out'), false);
 });

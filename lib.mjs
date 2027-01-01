@@ -329,6 +329,16 @@ export function parseMinimumEscrow(text) {
 }
 
 /**
+ * A miner refusing an opened channel because its deposit does not pay for the questions it counts, without naming
+ * the amount it wants (blindsquirrel fleet, 1 January: "its deposit of 3.70 FLOP does not pay for its 15 questions").
+ * The required deposit is unknown, so the only safe answer is to skip that operator's whole fleet, not to guess a
+ * bigger deposit and lock more FLOP in the next refused channel.
+ */
+export function depositRefused(text) {
+  return /deposit of [\d.]+ FLOP does not pay for its \d+ questions/.test(String(text ?? ""));
+}
+
+/**
  * Higher is better. Recent paid work proves the miner serves (evidence saturates at 5 sessions),
  * refunds take it back, then a short queue, no stuck channels and free capacity decide: the least
  * busy working miner.
